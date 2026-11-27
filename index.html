@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>CASUR Suelo y Riego</title>
+<meta name="theme-color" content="#0f4c5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CASUR Riego">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -259,6 +266,12 @@ ul.clean{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;g
 ul.clean li{display:flex;gap:10px;align-items:flex-start;font-size:13px}
 ul.clean li i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:5px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--petrol-3);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;font-size:13px;z-index:2000;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.upd{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--petrol-3);color:#fff;padding:8px 8px 8px 18px;border-radius:999px;font-weight:600;font-size:13px;z-index:2100;box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);box-sizing:border-box}
+.upd button{height:32px;border:0;border-radius:999px;cursor:pointer;font-weight:700;font-size:13px;flex:none}
+.upd .go{background:#fff;color:#0a3541;padding:0 14px}
+.upd .go:hover{background:#e5f0f3}
+.upd .x{width:32px;background:rgba(255,255,255,.14);color:#fff;font-size:17px;line-height:1}
+.upd .x:hover{background:rgba(255,255,255,.26)}
 @media (max-width:640px){.wrap{padding:0 16px}.kpi .v{font-size:21px}.chart,.chart.tall,.chart.hero{height:340px}}
 </style>
 </head>
@@ -277,6 +290,8 @@ ul.clean li i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:5px}
       <div class="sr-panel hide" id="gPanel"></div>
     </div>
     <div class="hero-actions">
+      <button class="hbtn hide" id="instBtn" title="Instalar la app en este dispositivo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7"/><path d="M9 12l3 3 3-3"/></svg>Instalar</button>
       <button class="hbtn solid" id="xlsBtn" title="Reporte en Excel con los filtros actuales: fertilidad si está en esa pestaña, programa de riego en las demás">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 11 12 15.5 16.5 11"/><path d="M5 20h14"/></svg>Exportar Excel</button>
       <button class="hbtn round" id="themeBtn" title="Tema claro / oscuro" aria-label="Cambiar tema">
@@ -795,6 +810,7 @@ ul.clean li i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:5px}
           <li><b>Confianza de la textura:</b> Alta = muestra a ≤ 600 m y ≥ 3 muestras en 1 km; Media = ≤ 1 500 m; Baja = más lejos.</li>
         </ol>
         <p class="note" id="genInfo"></p>
+        <p class="note" id="appVer"></p>
       </div>
       <div class="card">
         <h2>Métodos del laboratorio y criterio de interpretación</h2>
@@ -3005,7 +3021,52 @@ try { const th = localStorage.getItem("casur-theme"); if (th) document.documentE
 window.openLote = openLote;
 if (window.CASUR_LOGO) { const bm = $("#brandMark"); bm.classList.add("logo"); bm.innerHTML = `<img src="${window.CASUR_LOGO}" alt="CASUR, Compañía Azucarera del Sur">`; bm.removeAttribute("aria-hidden"); $("#brandTitle").textContent = "Suelo y riego"; }
 $("#mPdf").addEventListener("click", exportMapaPDF);
-initControls(); initLote(); initFert(); initData(); initParam(); initImport(); initAvance(); initPlan(); initRed();
+/* ---------- App instalable y aviso de versión nueva (solo cuando se abre desde la web, no como archivo local) ---------- */
+function aviso(msg, btn, fn) {
+  document.querySelectorAll(".upd").forEach(e => e.remove());
+  const d = document.createElement("div"); d.className = "upd"; d.setAttribute("role", "status");
+  const s = document.createElement("span"); s.textContent = msg; d.appendChild(s);
+  if (btn) { const b = document.createElement("button"); b.className = "go"; b.textContent = btn; b.addEventListener("click", fn); d.appendChild(b); }
+  const x = document.createElement("button"); x.className = "x"; x.setAttribute("aria-label", "Cerrar aviso"); x.textContent = "×"; x.addEventListener("click", () => d.remove()); d.appendChild(x);
+  document.body.appendChild(d);
+}
+function initPWA() {
+  if (!/^https?:$/.test(location.protocol) || !("serviceWorker" in navigator)) return;
+  const BASE = new URL("./", location.href).href, p2 = n => String(n).padStart(2, "0");
+  // "firma" de una versión publicada: la etiqueta que da el servidor a cada archivo, o su fecha de modificación
+  const firma = h => (h.get("etag") || "").replace(/^W\//, "").replace(/"/g, "").replace(/-gzip$/, "") || h.get("last-modified") || "";
+  const verTxt = h => { const t = new Date(h.get("last-modified") || ""); if (!isNaN(t)) $("#appVer").textContent = `Versión de la app publicada el ${p2(t.getDate())}/${p2(t.getMonth() + 1)}/${t.getFullYear()} a las ${p2(t.getHours())}:${p2(t.getMinutes())}.`; };
+  let mia = "", ult = 0, avisado = false;
+  const propia = async () => { try { const r = await caches.match(BASE); if (r) { mia = firma(r.headers); verTxt(r.headers); } } catch (e) {} };
+  const revisar = async () => {
+    if (avisado || !navigator.onLine || Date.now() - ult < 3e5) return;
+    ult = Date.now();
+    try {
+      const r = await fetch(BASE, { method: "HEAD", cache: "no-store" }); if (!r.ok) return;
+      const f = firma(r.headers); if (!f) return;
+      if (!mia) { mia = f; verTxt(r.headers); return; }
+      if (f !== mia) { avisado = true; aviso("Hay una versión nueva de la app.", "Actualizar", () => location.reload()); }
+    } catch (e) {}
+  };
+  navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(propia).then(() => setTimeout(revisar, 15000)).catch(() => {});
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") revisar(); });
+  setInterval(revisar, 18e5);
+  window.casurRevisar = () => { ult = 0; return revisar(); };
+  // Instalación: el navegador avisa cuando la app se puede instalar; en iPhone/iPad se hace desde el menú Compartir
+  const ib = $("#instBtn"), ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const sola = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  let dp = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); dp = e; ib.classList.remove("hide"); });
+  window.addEventListener("appinstalled", () => { dp = null; ib.classList.add("hide"); toast("App instalada"); });
+  if (ios && !sola) ib.classList.remove("hide");
+  ib.addEventListener("click", async () => {
+    if (!dp) { aviso("Para instalarla: toque Compartir y luego «Agregar a inicio»."); return; }
+    dp.prompt(); try { await dp.userChoice; } catch (e) {}
+    dp = null; ib.classList.add("hide");
+  });
+}
+
+initControls(); initLote(); initFert(); initData(); initParam(); initImport(); initAvance(); initPlan(); initRed(); initPWA();
 makeSearch($("#gSearch"), $("#gPanel"), false); makeSearch($("#lSearch"), $("#lPanel"), true); makeSearch($("#fSearch"), $("#fPanel"), true);
 recompute();
 </script>
