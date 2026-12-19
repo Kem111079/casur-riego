@@ -846,7 +846,7 @@ input:disabled{opacity:.5}
     <div class="card" style="margin-bottom:20px">
       <div class="toolbar" style="margin:0">
         <div class="cre"><h2>Referencias generales</h2><p class="sub-t">Los cambios se aplican al instante y quedan guardados en este equipo.</p></div>
-        <div class="field"><label for="fInicio">Inicio del escenario teórico</label><input type="date" id="fInicio" title="Día desde el que se simula el turno en los lotes sin fecha de riego. Si lo borra, vuelve a ser la fecha de cálculo"></div>
+        <div class="field"><label for="fInicio">Inicio de la gráfica en lotes sin fecha</label><input type="date" id="fInicio" title="Día en que la gráfica de agua en el suelo arranca llena en los lotes sin fecha de riego. No cambia el turno. Si lo borra, vuelve a ser la fecha de cálculo"></div>
         <div class="field"><label for="pRef">Referencia de fertilidad</label><select id="pRef"><option value="cengi">CENGICAÑA (Guatemala)</option><option value="ceni">Cenicaña (Colombia)</option></select></div>
         <div class="field"><label for="pPtf">Retención de agua del suelo</label><select id="pPtf"><option value="SR">Saxton-Rawls 2006 (M.O en %)</option><option value="R">Igual a la app R (M.O ÷ 100)</option></select></div>
         <button class="btn" id="pReset">Restaurar valores</button>
@@ -863,11 +863,12 @@ input:disabled{opacity:.5}
           <li><b>Reserva del suelo.</b> Con arcilla, arena y materia orgánica se estiman la capacidad de campo (CC) y el punto de marchitez permanente (PMP). Su diferencia es el agua disponible (AD, mm por metro de suelo).</li>
           <li><b>Reserva del cultivo.</b> TAW = AD × profundidad efectiva de raíces (según edad y grupo textural). Solo una fracción se puede usar sin estrés: RAW = TAW × agotamiento permitido (p).</li>
           <li><b>Demanda.</b> ETc = ET0 del mes × Kc según la edad del lote. Demanda neta = ETc − lluvia efectiva diaria.</li>
-          <li><b>Pide agua cada (frecuencia requerida).</b> Días que tarda la demanda neta en consumir la RAW. El programa recorre día a día (cambia la ET0 con el mes, el Kc y la raíz con la edad) y fija el riego el último día antes de superar la RAW.</li>
+          <li><b>Pide agua cada (frecuencia requerida).</b> Días que tarda la demanda neta en consumir la RAW. El programa recorre día a día (cambia la ET0 con el mes, el Kc y la raíz con la edad) y fija el riego el último día antes de superar la RAW. Se calcula desde la fecha de cálculo con el suelo lleno, así que describe el ritmo actual del lote y no depende de cuándo se regó.</li>
+          <li><b>Próximo riego.</b> El mismo balance, pero desde la fecha del último riego. Por eso los días entre el último riego y el próximo pueden diferir de «pide agua cada»: en esos días la edad de la caña, el clima o la lluvia eran otros, y la diferencia crece cuanto más viejo es el riego. Si la lluvia configurada cubre la demanda desde hoy, pero el lote ya agotó su reserva útil y no la ha recuperado, sigue en programa y su ritmo se toma desde el último riego.</li>
           <li><b>Se riega cada (frecuencia operativa).</b> Si se riega más espaciado de lo que el cultivo pide, el agotamiento pasa el umbral y la caña reduce su consumo: Ks = (TAW − Dr) ÷ ((1 − p) × TAW), ETc real = Ks × ETc (FAO-56). Turno: <i>Adecuado</i> (se riega antes de agotar la reserva), <i>Ajustado</i> (hasta 2 días tarde) o <i>Corto</i> (más de 2 días tarde). Los días de «turno corto» son los que faltan para llegar a tiempo.</li>
           <li><b>Lámina y volumen.</b> Lámina neta = déficit acumulado al momento de regar. Lámina bruta = neta ÷ eficiencia del sistema. Volumen (m³) = lámina bruta (mm) × área (ha) × 10. Si se aplica más que el déficit, el exceso se pierde por percolación.</li>
           <li><b>Agoste.</b> A partir de la edad configurada se suspende el riego para madurar; esos lotes no entran en el programa, y la secuencia de frentes no les asigna turnos que caigan después de esa edad. Si la reserva de un lote alcanza hasta esa edad, la app lo dice y no le pide otro riego. Un lote que ya está en agoste no cuenta como atrasado.</li>
-          <li><b>Lotes sin fecha de riego.</b> Si un lote no tiene fecha de último riego ni registro de avance, la app no dice cómo está hoy ni cuándo le toca: aparece «Sin fecha de riego». Su turno se evalúa con un escenario teórico que arranca lleno el día de cálculo.</li>
+          <li><b>Lotes sin fecha de riego.</b> Si un lote no tiene fecha de último riego ni registro de avance, la app no dice cómo está hoy ni cuándo le toca: aparece «Sin fecha de riego». Su turno se evalúa igual que el de los demás, con el suelo lleno el día de cálculo.</li>
           <li><b>Rendimiento.</b> La pérdida potencial se orienta con el factor Ky = 1.2 de la caña (FAO 33): pérdida relativa ≈ Ky × reducción relativa de ETc. Es una referencia, no un pronóstico.</li>
         </ol>
       </details>
@@ -1215,13 +1216,19 @@ function calc(i) {
     claseH: !Number.isFinite(adMm) ? "—" : adMm < 80 ? "Baja" : adMm < 140 ? "Media" : "Alta",
     edad, edadNeg, kc, tramo, mes, et0, et0P: et[0], et0M: et[1], pe, raiz, pS: pS * 100, ag: p * 100, taw, raw, etc, etcN,
     fP, fAlt, claseF: claseFreq(fP), eff: eff * 100, fOp, fi, enAgoste, secano,
-    fReq: null, fechaReq: null, fechaOp: null, brecha: null, estado: "Sin datos", drOp: NaN, agOp: NaN, etRel: NaN, diasEstres: 0,
+    fReq: null, fUlt: null, fechaReq: null, fechaOp: null, brecha: null, estado: "Sin datos", drOp: NaN, agOp: NaN, etRel: NaN, diasEstres: 0,
     lamNeta: NaN, lamBruta: NaN, vol: NaN, lamReq: NaN, demDia: NaN, diasDesde: refN - startN, agHoy: NaN, estadoHoy: "—", irrigable: false};
   if (!Number.isFinite(taw) || !Number.isFinite(edad0) || !(taw > 0)) { if (secano) o.estado = "Secano"; return o; }
   const ctx = {adMm, g, p, startN, edad0, fop: fOp, lam: i.lam};
-  const sim = simular(ctx, 150, "none");
+  // Dos simulaciones: desdeUlt arranca en el último riego y solo dice cómo está el lote y cuándo le toca; sim arranca con el suelo lleno en la
+  // fecha de cálculo y da el ritmo actual (pide agua cada, turno, lámina). Así una fecha vieja no cambia el turno del lote.
+  // desdeUlt no necesita más días: un suelo que ya gastó agua pide riego, a más tardar, el mismo día que uno lleno hoy.
+  let sim = simular(Object.assign({}, ctx, {startN: refN, edad0: refN - fmN}), 150, "none"); const nUlt = Math.max(0, Math.min(refN - startN, 1000)), desdeUlt = startN === refN ? sim : simular(ctx, nUlt > 0 ? nUlt + (sim.reqDay || 150) : 150, "none");
+  // La lluvia cubre la demanda desde hoy, pero el lote ya gastó su reserva útil y no la ha recuperado: sigue en programa, con el ritmo de su último riego.
+  if (!sim.reqDay && desdeUlt.reqDay && nUlt > 0 && fi !== fiGen() && desdeUlt.days[nUlt].drPre > desdeUlt.days[nUlt].raw + 1e-9) sim = desdeUlt;
   o.ctx = ctx;
-  o.fReq = sim.reqDay; if (o.fReq) { o.fechaReq = n2d(startN + o.fReq); o.lamReq = sim.days[o.fReq].drPre; }
+  o.fUlt = desdeUlt.reqDay; if (o.fUlt) o.fechaReq = n2d(startN + o.fUlt);
+  o.fReq = sim.reqDay; if (o.fReq) o.lamReq = sim.days[o.fReq].drPre;
   if (fOp) {
     const dOp = Math.min(fOp, 150), dd = sim.days[dOp];
     let sE = 0, sA = 0, st = 0; for (let d = 1; d <= dOp; d++) { sE += sim.days[d].etc; sA += sim.days[d].eta; if (sim.days[d].drPre > sim.days[d].raw + 1e-9) st++; }
@@ -1233,9 +1240,9 @@ function calc(i) {
   o.estado = secano ? "Secano" : enAgoste ? "Agoste" : !o.fReq ? "Sin demanda" : o.brecha <= 0 ? "Cumple" : o.brecha <= 2 ? "Ajustado" : "Déficit";
   o.irrigable = ["Cumple","Ajustado","Déficit"].includes(o.estado);
   o.demDia = o.irrigable ? etcN * (i.area || 0) * 10 / eff : 0;
-  if (o.diasDesde > 0) { const dh = sim.days[Math.min(o.diasDesde, 150)]; o.agHoy = dh.taw > 0 ? dh.drPre / dh.taw * 100 : NaN; o.usoHoy = dh.raw > 0 ? dh.drPre / dh.raw * 100 : NaN; } else if (o.diasDesde === 0) o.usoHoy = 0;
+  if (o.diasDesde > 0) { const dh = desdeUlt.days[Math.min(o.diasDesde, desdeUlt.days.length - 1)]; o.agHoy = dh.taw > 0 ? dh.drPre / dh.taw * 100 : NaN; o.usoHoy = dh.raw > 0 ? dh.drPre / dh.raw * 100 : NaN; } else if (o.diasDesde === 0) o.usoHoy = 0;
   o.estadoHoy = !o.irrigable ? o.estado : o.diasDesde < 0 ? `Inicia en ${-o.diasDesde} d` : o.diasDesde === 0 ? "Recién regado" :
-    o.diasDesde < o.fReq ? `Faltan ${o.fReq - o.diasDesde} d` : o.diasDesde === o.fReq ? "Regar hoy" : `Atrasado ${o.diasDesde - o.fReq} d`;
+    !o.fUlt ? "—" : o.diasDesde < o.fUlt ? `Faltan ${o.fUlt - o.diasDesde} d` : o.diasDesde === o.fUlt ? "Regar hoy" : `Atrasado ${o.diasDesde - o.fUlt} d`;
   return o;
 }
 
@@ -2216,7 +2223,7 @@ async function exportRiego() {
     xlTable(ws, r, [{h: "Grupo textural", v: x => x, span: 2, bold: true}, ...RAIZ_TR.map((t, i) => NC(`${t} días`, x => P.raiz[x][i], "0"))], GRUPOS, {hh: 20});
     // --- balance del lote abierto
     if (state.lote && state.tab === "lote" && ROWBYID[state.lote].ctx) { const l = BYID[state.lote], q = ROWBYID[state.lote], N = horizonte(q), b = {req: simular(q.ctx, N, "req"), op: q.fOp ? simular(q.ctx, N, "op") : null}, days = b.req.days.map((x, i) => ({q: x, o: b.op ? b.op.days[i] : null}));
-      ws = xlSheet(wb, "Balance " + l.id, [12, 8, 7, 9, 9, 9, 10, 12, 10, 12, 7, 10, 10, 11]); r = xlBanner(ws, 14, `Balance hídrico diario · Lote ${l.id} · ${l.finca}`, `${l.riego || "—"}  ·  ${fmt(l.area)} ha  ·  ${q.tex || ""}  ·  pide agua cada ${q.fReq ?? "—"} días, se riega cada ${q.fOp ?? "—"}  ·  turno: ${lab(q.estado).toLowerCase()}${q.conFecha ? "" : `  ·  escenario teórico: supone el suelo lleno el ${fd(fiGen())}`}`);
+      ws = xlSheet(wb, "Balance " + l.id, [12, 8, 7, 9, 9, 9, 10, 12, 10, 12, 7, 10, 10, 11]); r = xlBanner(ws, 14, `Balance hídrico diario · Lote ${l.id} · ${l.finca}`, `${l.riego || "—"}  ·  ${fmt(l.area)} ha  ·  ${q.tex || ""}  ·  pide agua cada ${q.fReq ?? "—"} días, se riega cada ${q.fOp ?? "—"}  ·  turno: ${lab(q.estado).toLowerCase()}${q.conFecha ? (q.irrigable && !q.av && q.fUlt && q.fUlt !== q.fReq ? `  ·  el riego del ${fd(q.fi)} da agua para ${plu(q.fUlt, "día", "días")}` : "") : `  ·  escenario teórico: supone el suelo lleno el ${fd(fiGen())}`}`);
       xlTable(ws, r, [NC("Fecha", x => xdate(n2d(x.q.n)), "dd/mm/yyyy", {bold: true}), NC("Edad (días)", x => x.q.e, "0"), NC("Kc", x => x.q.kc, "0.00"), NC("ETc (mm/día)", x => x.q.etc, "0.0"), NC("Lluvia ef. (mm)", x => x.q.pe, "0.0"), NC("TAW (mm)", x => x.q.taw, "0.0"), NC("Umbral de riego (mm)", x => x.q.taw - x.q.raw, "0.0"),
         NC("Requerido: agua disponible (mm)", x => x.q.taw - x.q.drPre, "0.0"), NC("Requerido: riego neto (mm)", x => x.q.irr || null, "0"), NC("Operativo: agua disponible (mm)", x => x.o ? x.o.taw - x.o.drPre : null, "0.0", {tag: x => x.o && x.o.drPre > x.o.raw + 1e-9 ? "bad" : null}),
         NC("Ks", x => x.o ? x.o.ks : null, "0.00"), NC("ETc real (mm/día)", x => x.o ? x.o.eta : null, "0.0"), NC("Operativo: riego neto (mm)", x => x.o ? x.o.irr || null : null, "0"), NC("Percolación (mm)", x => x.o ? x.o.dp || null : null, "0.0")], days, {freeze: true, xSplit: 1, hh: 44}); }
@@ -2661,7 +2668,7 @@ const LAB = {"Cumple": "Adecuado", "Déficit": "Turno corto", "Confort": "En con
 const lab = e => LAB[e] || e || "—";
 // ---------- fecha de cálculo y cuándo le toca a cada lote
 const esHoy = () => state.ref === HOY, alDia = () => esHoy() ? "hoy" : "al " + fds(state.ref);
-/** Día desde el que se simula el escenario teórico: el de cálculo, salvo que el usuario fije otro en Parámetros. */
+/** Día en que arranca la gráfica de los lotes sin fecha: el de cálculo, salvo que el usuario fije otro en Parámetros. */
 const fiGen = () => state.fiManual ? state.fi : state.ref;
 /** Un resto de hasta 0.1 ha o 2 % del lote no cuenta como tramo pendiente: son décimas que deja el redondeo del registro. */
 const minTramo = A => Math.min(A / 2, Math.max(.1, .02 * A));
@@ -2822,7 +2829,7 @@ function renderHoy() {
   $("#hoyT").textContent = modo === "regar" ? "Regar primero" : "Revisar primero en campo"; $("#hoyN").textContent = R.length ? `${Math.min(N, R.length)} de ${plu(R.length, "lote", "lotes")}` : "";
   $("#hoyClave").classList.toggle("hide", modo === "regar" || !R.length); $("#hoySeg").classList.toggle("hide", !con.length); $$("#hoySeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === modo));
   const quien = r => `<span class="quien"><b>${esc(r.id)}</b>${esc(r.finca)}, ${fmt(r.area, 0)} ha</span>`, dif = r => { const d = difReq(r); return d < 0 ? `debió regarse ${esHoy() ? "hace " + plu(-d, "día", "días") : plu(-d, "día", "días") + " antes"}` : d === 0 ? `le toca ${esHoy() ? "hoy" : "ese día"}` : `le toca ${esHoy() ? "en " + plu(d, "día", "días") : plu(d, "día", "días") + " después"}`; },
-    det = r => { const h = r.av ? haVenc(r, true) : 0; return h > 0 && h < r.area - .05 ? `${fmt(h, 1)} de ${fmt(r.area, 1)} ha por regar, último riego ${fds(r.fi)}` : `último riego ${fds(r.fi)}, pide agua cada ${plu(r.fReq, "día", "días")}`; };
+    det = r => { const h = r.av ? haVenc(r, true) : 0; return h > 0 && h < r.area - .05 ? `${fmt(h, 1)} de ${fmt(r.area, 1)} ha por regar, último riego ${fds(r.fi)}` : `último riego ${fds(r.fi)}, ${r.av || !r.fUlt ? `pide agua cada ${plu(r.fReq, "día", "días")}` : `con agua para ${plu(r.fUlt, "día", "días")}`}`; };
   $("#hoyUl").innerHTML = R.length ? R.slice(0, N).map(r => `<li data-k="${esc(r.id)}"><button data-lot="${esc(r.id)}">${quien(r)}` + (modo === "regar" ?
     `<span class="frec">${det(r)}</span><span class="ciclo">${stTag(tocaN(toca(r)), TOCA[toca(r)][1])}<small>${dif(r)}</small></span>` :
     `<span class="frec">pide agua cada ${plu(r.fReq, "día", "días")}, se riega cada ${r.fopSup ? `<i title="Turno supuesto">${r.fOp}</i>` : r.fOp}</span><span class="ciclo"><span class="tira" aria-hidden="true"><i class="con" style="flex:${r.fReq}"></i><i class="sin" style="flex:${r.brecha}"></i></span><small>llega ${plu(r.brecha, "día", "días")} tarde${100 * (1 - r.etRel) >= .5 ? `<br>a la caña le falta ${fmt(100 * (1 - r.etRel), 0)} % del agua` : ""}</small></span>`) + `</button></li>`).join("")
@@ -3204,6 +3211,7 @@ function renderLote() {
     else if (sc.brecha <= 0) t += `Regando cada ${sc.fOp} días basta con reponer <b>${fmt(sc.lamNeta, 0)} mm netos</b> (${fmt(sc.lamBruta, 0)} mm brutos). Lo que pase de ahí se pierde bajo la raíz.`;
     else if (sc.irrigable) { const red = (1 - sc.etRel) * 100; t += `${conFrentes(r) ? `Los frentes indicados alcanzan para ${k === "E" ? "el ritmo que pide la finca, aunque este riego ya va tarde" : r.tEst === "Tarde" ? "el ritmo que pide la finca, aunque en el orden sugerido una parte de este riego sale tarde" : "regarlo a tiempo"}. Con el turno supuesto de ${sc.fOp} días pasaría` : `Regando cada ${sc.fOp} días pasa`} <b>${plu(sc.diasEstres, "día", "días")} con estrés</b> en cada turno` + (red >= .5 ? ` y consume ${fmt(red, 0)} % menos agua de la que necesita` : "") + `. Para evitarlo hay que regar cada <b>${plu(sc.fReq, "día", "días")}</b>.`; }
     const dAg = r.irrigable && P.agoste > 0 ? P.agoste - sc.edad : 0; if (dAg > 0 && dAg <= 45 && !r.trasAgoste) t += ` Entra en agoste el <b>${fd(n2d(d2n(state.ref) + dAg))}</b>: el último riego va antes de esa fecha.`;
+    if (r.fechaReq && !r.av && !r.trasAgoste && r.fUlt !== r.fReq) t += ` El riego del ${fd(r.fi)} da agua para <b>${plu(r.fUlt, "día", "días")}</b>, por la edad de la caña y el clima de esos días: de ahí sale la fecha del próximo riego.`;
     if (srcOf(l, "arc") !== "O") t += " La textura es interpolada: confírmela con un análisis antes de invertir.";
   }
   $("#autoTxt").innerHTML = t; renderLoteAgua();
