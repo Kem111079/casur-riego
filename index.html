@@ -523,6 +523,7 @@ input:disabled{opacity:.5}
       <div><button class="abtn" data-menu="mRep" aria-expanded="false" aria-controls="mRep"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 2.5h6.5L16 7v10.5H5zM11.5 2.5V7H16M8 11h5M8 14h5"/></svg><span>Reportes</span></button>
         <div class="menu hide" id="mRep">
           <button class="mi" id="xlsBtn">Programa de riego (Excel)<small>Turnos, capacidad, secuencia y canales de los lotes del filtro</small></button>
+          <button class="mi" id="cXls">Programa del ciclo (Excel)<small>Fertilización, riego por gravedad y toneladas esperadas de los lotes del filtro</small></button>
           <button class="mi" id="fXls">Suelo y fertilización (Excel)<small>Diagnóstico, dosis y productos de los lotes del filtro</small></button>
           <button class="mi" id="repMapa">Mapa (PDF)<small>La variable elegida en la pestaña Mapa, con los filtros actuales</small></button>
         </div></div>
@@ -670,7 +671,7 @@ input:disabled{opacity:.5}
 
   <!-- ======================= LOTE ======================= -->
   <section class="view" id="v-lote">
-    <div class="subnav"><div class="seg" id="lView"><button data-v="agua" aria-pressed="true">Agua</button><button data-v="fert" aria-pressed="false">Fertilidad</button></div>
+    <div class="subnav"><div class="seg" id="lView"><button data-v="agua" aria-pressed="true">Agua</button><button data-v="fert" aria-pressed="false">Fertilidad</button><button data-v="cic" aria-pressed="false" id="lCicBtn">Programa del ciclo</button></div>
       <button class="btn" data-mapa="1" title="Abre el mapa en la finca y resalta este lote">Ver en mapa</button></div>
     <div class="card" style="margin-bottom:20px;padding-block:14px">
       <div class="lot-nav"><button class="btn" id="lPrev" aria-label="Lote anterior">‹</button><div class="strip" id="lotStrip"></div><button class="btn" id="lNext" aria-label="Lote siguiente">›</button></div>
@@ -745,11 +746,29 @@ input:disabled{opacity:.5}
           <div><h3>Frente a su zona</h3><p class="sub-t">100 = mediana de la zona. Azul: laboratorio; naranja: interpolado.</p><div class="chart" id="chNutri"></div></div>
         </div></details>
     </div>
+
+    <div class="sub" id="cLote">
+      <div class="card">
+        <div class="reg">
+          <div class="field"><label for="clF">Fecha de corte o siembra</label><input type="date" id="clF" min="2020-01-01" max="2040-12-31"></div>
+          <div class="field"><label for="clT">Qué se hace ese día</label><select id="clT"><option value="Corte">Corte: el lote sigue en soca</option><option value="Siembra">Siembra: el lote se renueva</option></select></div>
+          <button class="btn primary" id="clSave">Guardar</button><button class="btn hide" id="clDel">Quitar lo guardado</button>
+          <p class="note" id="clNota" style="flex:1;min-width:200px"></p>
+        </div>
+        <p id="clTxt" style="max-width:86ch;margin-top:16px;border-top:1px solid var(--border);padding-top:16px"></p>
+      </div>
+      <div class="card"><h2>Fertilización del ciclo</h2><p class="sub-t" id="clFSub"></p>
+        <div class="table-wrap" style="max-height:none"><table class="data" id="tClF"></table></div><p class="insight" id="clFIns" style="margin-top:14px"></p></div>
+      <div class="card"><h2 id="clRT">Riego por gravedad recomendado</h2><p class="sub-t" id="clRSub"></p>
+        <div class="table-wrap" style="max-height:none"><table class="data" id="tClE"></table></div>
+        <div class="table-wrap" style="max-height:none;margin-top:16px"><table class="data" id="tClR"></table></div>
+        <p class="insight" id="clRIns" style="margin-top:14px"></p></div>
+    </div>
   </section>
 
   <!-- ======================= SUELO Y FERTILIDAD ======================= -->
   <section class="view" id="v-fert">
-    <div class="subnav"><div class="seg" id="fView"><button data-v="plan" aria-pressed="true">Plan</button><button data-v="com" aria-pressed="false">Compras y muestreo</button><button data-v="sue" aria-pressed="false">Suelos</button></div></div>
+    <div class="subnav"><div class="seg" id="fView"><button data-v="plan" aria-pressed="true">Plan</button><button data-v="cic" aria-pressed="false" id="fCicBtn">Ciclo 2027</button><button data-v="com" aria-pressed="false">Compras y muestreo</button><button data-v="sue" aria-pressed="false">Suelos</button></div></div>
 
     <div class="sub active" id="fPlan">
       <div class="card"><h2>Qué nutrientes faltan</h2><p class="sub-t" id="insFert"></p><div class="chart tall" id="chFNiv"></div></div>
@@ -759,6 +778,30 @@ input:disabled{opacity:.5}
           <button class="btn" data-mapa="fert">Ver en mapa</button></div>
         <div class="table-wrap"><table class="data" id="tFert"></table></div><div class="pager" id="pFert"></div>
         <p class="note" id="fertNote" style="margin-top:10px"></p>
+      </div>
+    </div>
+
+    <div class="sub" id="fCic">
+      <div class="card" style="padding-block:16px">
+        <div class="toolbar" style="margin:0">
+          <div class="cre"><h2 id="cicT">Programa del ciclo</h2><p class="sub-t" id="cicSub"></p></div>
+          <div class="field"><label for="cIni">Inicio del ciclo</label><input type="date" id="cIni" min="2020-01-01" max="2040-12-31"></div>
+          <button class="btn" data-tabgo="act" data-ancla="actCic">Fechas por lote</button><button class="btn primary" id="cXls2">Excel del ciclo</button>
+        </div>
+      </div>
+      <div class="card"><h2>Toneladas de caña por zona</h2><p class="sub-t" id="cicZSub"></p><div class="chart" id="chCicZ"></div>
+        <div class="table-wrap" style="max-height:none;margin-top:14px"><table class="data" id="tCicZ"></table></div><p class="insight" id="insCicZ" style="margin-top:14px"></p></div>
+      <div class="card"><h2>Riego por gravedad mes a mes</h2><p class="sub-t" id="cicRSub"></p><div class="chart" id="chCicR"></div>
+        <div class="table-wrap" style="max-height:none;margin-top:14px"><table class="data" id="tCicR"></table></div><p class="insight" id="insCicR" style="margin-top:14px"></p></div>
+      <div class="card"><h2>Calendario de fertilización</h2><p class="sub-t" id="cicFSub"></p>
+        <div class="table-wrap" style="max-height:none"><table class="data" id="tCicF"></table></div>
+        <h3 style="margin-top:22px">Compras por quincena</h3><p class="sub-t">Toneladas de producto según la quincena en que empieza cada aplicación.</p>
+        <div class="table-wrap" style="max-height:none"><table class="data" id="tCicQ"></table></div></div>
+      <div class="card">
+        <div class="toolbar"><div class="cre"><h2>Programa por lote</h2><p class="sub-t">t/ha de caña. Toque una fila para ver las fechas de abonado y de riego del lote.</p></div>
+          <div class="field"><label for="cOrden">Ordenar por</label><select id="cOrden"><option value="gan">Más toneladas por ganar</option><option value="id">Código de lote</option><option value="area">Mayor área</option><option value="fecha">Fecha de inicio</option></select></div></div>
+        <div class="table-wrap"><table class="data" id="tCic"></table></div><div class="pager" id="pCic"></div>
+        <p class="note" id="cicNote" style="margin-top:10px"></p>
       </div>
     </div>
 
@@ -823,6 +866,8 @@ input:disabled{opacity:.5}
           <div class="bts"><button class="btn" id="avTpl">Plantilla</button><button class="btn primary" id="avBtn">Subir archivo</button><button class="btn" id="avClr">Borrar lo cargado</button><input type="file" id="avFile" accept=".xlsx" class="hide" aria-label="Archivo de avance de riego"></div><div class="insight hide" id="avRes"></div></div>
         <div class="archivo" id="actCap"><div><h3>Frentes y capacidad por finca</h3><p class="note" id="capInfo"></p></div>
           <div class="bts"><button class="btn" id="capTpl">Plantilla</button><button class="btn primary" id="capBtn">Subir archivo</button><button class="btn" id="capClr">Borrar lo cargado</button><input type="file" id="capFile" accept=".xlsx" class="hide" aria-label="Archivo de capacidad de riego"></div><div class="insight hide" id="capRes"></div></div>
+        <div class="archivo" id="actCic"><div><h3>Fechas de corte o siembra (programa del ciclo)</h3><p class="note" id="cicInfo"></p></div>
+          <div class="bts"><button class="btn" id="cicTpl">Plantilla</button><button class="btn primary" id="cicBtn">Subir archivo</button><button class="btn" id="cicClr">Borrar lo cargado</button><input type="file" id="cicFile" accept=".xlsx" class="hide" aria-label="Archivo de fechas de corte o siembra"></div><div class="insight hide" id="cicRes"></div></div>
       </div>
     </div>
   </section>
@@ -923,6 +968,16 @@ input:disabled{opacity:.5}
           <li><b>Potencial productivo.</b> Rendimiento de referencia × índice. La referencia automática es el percentil 90 del rendimiento anterior de los lotes. Refleja solo la química del suelo: el gráfico de Suelo y fertilidad, Suelos, muestra cuánto se relaciona con el rendimiento real.</li>
         </ol>
       </details>
+      <details class="card fold method"><summary><div class="fh"><h2>Cómo se arma el programa del ciclo</h2></div><span class="btn ft" aria-hidden="true"></span></summary>
+        <ul>
+          <li><b>Fecha de inicio.</b> Cada lote empieza el ciclo en su fecha de corte o de siembra; si no tiene una propia, en la fecha general (por defecto el 15 de enero de 2027). Corte: el lote sigue en soca. Siembra: el lote se renueva y lleva el programa de plantilla.</li>
+          <li><b>Meta de rendimiento.</b> El percentil 90 del rendimiento de la zafra pasada en los lotes de la misma zona y del mismo grupo de riego (gravedad y ventana, presurizado o secano): lo que ya logra el mejor 10 % en condiciones parecidas.</li>
+          <li><b>Nitrógeno.</b> En soca, kg de N por tonelada de la meta (1.14 · 1.0 · 0.9 kg según la materia orgánica sea baja, media o alta), dentro de la dosis mínima y máxima de Parámetros. Si el lote ya rinde más que la meta, se usa su rendimiento. En plantilla, la dosis de la tabla. Fósforo, potasio, azufre y menores salen del análisis de suelo, igual que en el plan de fertilización.</li>
+          <li><b>Calendario de abonado.</b> Soca: riego de rebrote en la primera semana; aplicación principal a los 25–35 días del corte, en banda tapada y con riego en 24–48 horas (todo el fósforo, el azufre y los menores; el nitrógeno y el potasio completos, o 60 % y 55 % si el suelo es arenoso, el nitrógeno pasa de 130 kg o el potasio está desplazado); el resto a los 60–90 días. Plantilla: fósforo, potasio y menores al fondo del surco el día de la siembra; nitrógeno a los 45–60 días; en suelo arenoso, el 40 % restante a los 90–120 días. No se aplica nitrógeno después de los 120 días. Hierro y manganeso, por vía foliar entre los 60 y 120 días si el análisis foliar lo confirma.</li>
+          <li><b>Riego por gravedad recomendado.</b> Balance hídrico diario FAO-56 desde la fecha de inicio hasta el agoste, con la ET0 promedio de Rivas, el Kc por edad, la raíz efectiva y el agotamiento permitido de cada textura, y la lluvia normal de Rivas (estación del INETER) convertida en lluvia efectiva con el método del USDA. Se riega cuando el agua gastada pasaría la reserva útil al día siguiente, con al menos 5 días entre riegos y una lámina bruta mínima de 50 mm por surco. La lámina bruta es la neta entre la eficiencia del sistema. El resto de la app usa la lluvia efectiva de la tarjeta Clima de Parámetros (por defecto, cero).</li>
+          <li><b>Rendimiento esperado.</b> Parte del rendimiento de la zafra pasada (o de la mediana de la zona si falta), menos la caída de plantilla a primera soca (8 %) o el declive anual de la soca (4 %). En siembra, el mayor entre el rendimiento anterior y la mediana de las plantillas de su zona. Se multiplica por dos factores con tope: suelo (hasta +5 %: la mitad de lo que sube el índice de fertilidad al corregir los nutrientes bajos) y agua (hasta +10 %: la relación entre el rendimiento relativo con el programa y con el turno actual, según la FAO 33, 1 − Ky·(1 − ETa/ETc) con Ky = 1.2). Nunca pasa de la meta (o de lo que ya produce el lote) ni del techo de 150 t/ha en soca y 170 t/ha en plantilla. Es una estimación conservadora: no incluye variedad, plagas, maleza ni clima fuera de lo normal.</li>
+          <li><b>Azúcar.</b> Toneladas de caña × 110 kg de azúcar por tonelada (editable en Parámetros).</li>
+        </ul></details>
       <details class="card fold method"><summary><div class="fh"><h2>Cómo se construyeron los datos de suelo</h2></div><span class="btn ft" aria-hidden="true"></span></summary>
         <ol>
           <li><b>Lotes:</b> archivo Maestro (clave HHHSSS). La Fecha-maestro es el inicio del ciclo actual; si falta se usa la mayor entre F. Siembra y F. Ult. Cte.</li>
@@ -977,8 +1032,14 @@ const DEF = {
 };
 const RAIZ_TR = ["≤ 45", "46–90", "91–150", "151–270", "> 270"];
 const clone = o => JSON.parse(JSON.stringify(o));
-let P = clone(DEF), OVR = {};
+// Programa del ciclo: lluvia normal de Rivas (mm/mes, solo para este programa) y criterios del rendimiento esperado
+DEF.ciclo = {ini: "2027-01-15", lluvia: [8, 4, 3, 10, 172, 225, 151, 181, 265, 209, 87, 30], minB: 50, intMin: 5, germ: 60, ky: 1.2, topeSuelo: 5, topeAgua: 10, caidaPl: 8, declive: 4, techoSoca: 150, techoPl: 170, kgAz: 110};
+let P = clone(DEF), OVR = {}, CIC = {}, CIC_CACHE = {};
 try { const s = JSON.parse(localStorage.getItem("casur-params-v4") || "null"); if (s) { P = Object.assign(clone(DEF), s); if (!P.fert || !P.fert.niv || !P.fert.dosis || !P.fert.pesos || FKEYS_OK(P.fert.niv) === false) P.fert = clone(DEF.fert); } } catch (e) {}
+P.ciclo = Object.assign(clone(DEF.ciclo), P.ciclo && typeof P.ciclo === "object" ? P.ciclo : {}); if (!Array.isArray(P.ciclo.lluvia) || P.ciclo.lluvia.length !== 12) P.ciclo.lluvia = clone(DEF.ciclo.lluvia);
+// fecha de corte o siembra de cada lote para el programa del ciclo: {id: {f, t}}
+try { const s = JSON.parse(localStorage.getItem("casur-ciclo-v1") || "null"); if (s && typeof s === "object") CIC = s; } catch (e) {}
+const saveC = () => { try { localStorage.setItem("casur-ciclo-v1", JSON.stringify(CIC)); } catch (e) {} };
 // Referencias de interpretación seleccionables en Parámetros
 const REFS = {
   cengi: {nombre: "CENGICAÑA (Guatemala)", nModo: "tc", niv: {mo: [3, 5], p: [10, 30]}, N: {PLANTILLA: [80, 70, 60], SOCA: [125, 110, 95]}, P: {PLANTILLA: [80, 60, 0], SOCA: [60, 40, 0]}},
@@ -1457,7 +1518,7 @@ function redSim() {
   SIM = redCalc(RCFG, cerr, fu); SIMB = base ? SIM : redCalc(Object.assign({}, RCFG, {esc: "exist"}), new Set(cd), fu);
   ROWS.forEach(r => { const o = SIM.L[r.id]; r.cEst = o.est; r.cKmN = o.ok ? o.dist / 1000 : NaN; r.cKm = o.ok ? kmCl(r.cKmN) : "Sin servicio"; });
 }
-function recompute() { indexAvance(); ROWS = LOTES.map(rowOf); ROWBYID = Object.fromEntries(ROWS.map(r => [r.id, r])); planRiego(); redSim(); applyFilters(); }
+function recompute() { CIC_CACHE = {}; indexAvance(); ROWS = LOTES.map(rowOf); ROWBYID = Object.fromEntries(ROWS.map(r => [r.id, r])); planRiego(); redSim(); applyFilters(); }
 // Selección: la finca del desplegable, más las fincas y lotes elegidos en el buscador o en el mapa (se suman entre sí)
 const haySel = () => !!(state.finca || state.selF.length || state.selL.length);
 const selOK = r => !haySel() || r.hac === state.finca || state.selF.includes(r.hac) || state.selL.includes(r.id);
@@ -2349,7 +2410,7 @@ async function importarRiego(buf, nombre) {
     let hr = 0, cL = 0, cF = 0, cP = 0;
     ws.eachRow((row, n) => { if (hr || n > 30) return; row.eachCell((c, j) => { const t = norm(c.text).replace(/[^a-z]/g, ""); if (!hr && (t === "hhhsss" || t === "lote" || t === "codsuerte" || t === "codigo")) { hr = n; cL = j; } }); });
     if (!hr) throw new Error("no encontré una columna llamada HHHSSS o Lote");
-    ws.getRow(hr).eachCell((c, j) => { const t = norm(c.text); if (!cF && t.includes("fecha")) cF = j; if (!cP && t.includes("frecuencia")) cP = j; });
+    ws.getRow(hr).eachCell((c, j) => { const t = norm(c.text); if (!cF && t.includes("fecha") && !/corte|siembra/.test(t)) cF = j; if (!cP && t.includes("frecuencia")) cP = j; });
     if (!cF && !cP) throw new Error("no encontré las columnas de fecha ni de frecuencia");
     let ok = 0, sinCambio = 0; const noEnc = [], malas = [];
     ws.eachRow((row, n) => { if (n <= hr) return; const id = String(row.getCell(cL).text || "").trim().toUpperCase(); if (!id) return; const l = BYUP[id]; if (!l) { noEnc.push(id); return; }
@@ -2630,7 +2691,8 @@ function renderParam() {
         return `<tr><td><b>${n}</b>${notaU("fert|dosis|" + p)}</td>${[0, 1, 2].map(i => `<td class="num">${pin(`fert|dosis|${p}|${i}`, a[i], 5, 0, 500)}</td>`).join("")}</tr>`; })) + `<div style="height:12px"></div>` +
       tb(["Elementos menores y productos", "Valor"], [["Zinc cuando es bajo (kg Zn/ha)", "fert|dosis|Zn"], ["Boro cuando es bajo (kg B/ha)", "fert|dosis|B"], ["Cobre cuando es bajo (kg Cu/ha)", "fert|dosis|Cu"], ["Magnesio cuando es bajo (kg MgO/ha)", "fert|dosis|MgO"],
         ["Urea: % de N", "fert|prod|urea"], ["DAP: % de N", "fert|prod|dapN"], ["DAP: % de P₂O₅", "fert|prod|dapP"], ["Cloruro de potasio: % de K₂O", "fert|prod|kcl"], ["Sulfato de amonio: % de N", "fert|prod|samN"], ["Sulfato de amonio: % de S", "fert|prod|samS"],
-        ["Peso del saco (kg)", "fert|saco"], ["Profundidad a corregir con yeso (cm)", "fert|profYeso"]].map(([n, p]) => `<tr><td><b>${n}</b></td><td class="num">${pin(p, p.split("|").reduce((o, k) => o[k], P), 1, 0, 500)}</td></tr>`)))
+        ["Peso del saco (kg)", "fert|saco"], ["Profundidad a corregir con yeso (cm)", "fert|profYeso"]].map(([n, p]) => `<tr><td><b>${n}</b></td><td class="num">${pin(p, p.split("|").reduce((o, k) => o[k], P), 1, 0, 500)}</td></tr>`))),
+    tarjetaCiclo(card, tb, pin)
   ].join("");
   // nombre de cada casilla para los lectores de pantalla: tarjeta, fila y columna
   $$("#pGrid .card").forEach(c => { const h = c.querySelector("h2").textContent; c.querySelectorAll("input").forEach(i => { const td = i.closest("td"); if (!td) { const lb = i.parentElement.querySelector("label"); i.setAttribute("aria-label", lb ? lb.textContent : h); return; }
@@ -2644,7 +2706,7 @@ function initParam() {
   $("#pPtf").addEventListener("change", e => { P.ptf = e.target.value; saveP(); recompute(); });
   $("#pRef").addEventListener("change", e => { const R = REFS[e.target.value]; if (!R) return; P.fert.ref = e.target.value; P.fert.nModo = R.nModo; Object.assign(P.fert.niv, clone(R.niv)); P.fert.dosis.N = clone(R.N); P.fert.dosis.P = clone(R.P);
     saveP(); renderParam(); recompute(); toast(`Referencia aplicada: ${R.nombre}`); });
-  $("#pReset").addEventListener("click", () => { P = clone(DEF); saveP(); state.fiManual = false; state._def = null; syncControls(); renderParam(); recompute(); toast("Parámetros restaurados"); });
+  $("#pReset").addEventListener("click", () => { const iniC = P.ciclo.ini; P = clone(DEF); P.ciclo.ini = iniC; saveP(); state.fiManual = false; state._def = null; syncControls(); renderParam(); recompute(); toast("Parámetros restaurados"); });
 }
 
 // ================================================================= método
@@ -3184,7 +3246,7 @@ function initLote() {
 function openLote(id, vista) { if (!BYID[id]) return; if (vista) state.lView = vista; state.lote = id; state._def = null; if (state.tab !== "lote") { setTab("lote", true); renderAll(); } else renderLote(); window.scrollTo({top: 0}); }
 function renderLote() {
   if (!state.lote) { const first = FILT.slice().sort((a, b) => b.riesgo - a.riesgo).find(r => r.irrigable) || FILT[0] || ROWS[0]; if (!first) return; state.lote = first.id; state._def = null; }
-  const l = BYID[state.lote], r = ROWBYID[state.lote]; if (!l || !r) return; subVista("#lView", state.lView, {agua: "#lAgua", fert: "#fLote"});
+  const l = BYID[state.lote], r = ROWBYID[state.lote]; if (!l || !r) return; subVista("#lView", state.lView, {agua: "#lAgua", fert: "#fLote", cic: "#cLote"});
   try { sessionStorage.setItem("casur-lote", l.id); } catch (e) {}
   // --- franja de lotes de la finca y datos del lote
   $("#lotMeta").innerHTML = [`<span class="tag petrol">${esc(l.finca)}</span>`, `<span class="tag">${esc(l.zona || "Sin zona")}</span>`, `<span class="tag">${esc(l.riego || "Sin sistema")}, ${fmt(l.area, 1)} ha</span>`, `<span class="tag">${l.descrip === "PLANTILLA" ? "Plantilla" : esc(l.descrip === "SOCA" ? "Soca" : l.descrip || "—")}, ${esc(l.variedad || "sin variedad")}</span>`,
@@ -3192,7 +3254,7 @@ function renderLote() {
   const f = FINCA_BY[l.hac], ls = f ? f.lots : [l];
   $("#lotStrip").innerHTML = ls.map(x => { const q = ROWBYID[x.id] || {}; return `<button class="${x.id === l.id ? "cur" : ""}" data-lot="${esc(x.id)}" title="${esc(lab(q.estado || ""))}"${x.id === l.id ? ' aria-current="true"' : ""}><i style="background:${css(EST_VAR[q.estado] || "--neutral")}"></i>${esc(x.id)}</button>`; }).join("");
   const cur = $("#lotStrip .cur"), st = $("#lotStrip"); if (cur) st.scrollLeft = cur.offsetLeft - st.offsetLeft - (st.clientWidth - cur.offsetWidth) / 2;
-  if (state.lView === "fert") { renderFertLote(); return; }
+  if (state.lView === "fert") { renderFertLote(); return; } if (state.lView === "cic") { renderCicloLote(l); return; }
   if (state._def && state._def.id === l.id) refreshInputs(); else fillInputs(); fillReg();
   // --- conclusión con los datos guardados (la simulación no los cambia)
   const sc = r, tarde = tarda(r), dif = difReq(r), k = toca(r), hv = haVenc(r), dn = n => plu(Math.abs(n), "día", "días"), cuando = dif === null ? "" : dif === 0 ? (esHoy() ? "hoy" : "ese día") : esHoy() ? (dif < 0 ? "hace " : "en ") + dn(dif) : dn(dif) + (dif < 0 ? " antes" : " después");
@@ -3232,7 +3294,7 @@ function renderLoteAgua() {
 
 // ================================================================= suelo y fertilidad: vistas
 function renderFert() {
-  const v = state.fView; subVista("#fView", v, {plan: "#fPlan", com: "#fCom", sue: "#fSue"}); if (v === "sue") { renderSuelos(); return; }
+  const v = state.fView; subVista("#fView", v, {plan: "#fPlan", cic: "#fCic", com: "#fCom", sue: "#fSue"}); if (v === "sue") { renderSuelos(); return; } if (v === "cic") { renderCiclo(); return; }
   const R = FILT.filter(r => r.F && r.F.prio), w = R.map(r => r.area || 0), aT = sum(w) || 1, surf = css("--surface"), T = fertTot(R), aIf = fn => sum(R.filter(fn).map(r => r.area)), pct = a => 100 * a / aT;
   if (v === "com") { renderCompras(R, T, aT); return; }
   const nLab = R.filter(r => r.F.lab).length, alta = R.filter(r => r.F.prio === "Alta"), aK = aIf(r => r.F.niv.pot === "Bajo" || r.F.kAj), aPb = aIf(r => r.F.niv.p === "Bajo");
@@ -3311,6 +3373,318 @@ function initFechas() {
 // ================================================================= navegación
 const VISTAS = {hoy: renderHoy, riego: renderRiego, lote: renderLote, fert: renderFert, act: renderAct, mapa: () => { heroMapa(); renderMap(); const f = state._ficha; if (f && MAP && MAP._loaded) f.l ? showMapLot(f.l, f.ti, true) : showMapCanal(f.c, true); }, datos: () => { hero("Tabla de datos", []); renderData(); }, param: () => hero("Parámetros del cálculo", []), metodo: () => { hero("Cómo se calcula cada cifra", []); renderMetodo(); }};
 const SIN_FILTRO = ["param", "metodo"];
+// ================================================================= programa del ciclo: fertilización, riego por gravedad y toneladas esperadas
+const CIC_ET = ["Iniciación", "Macollamiento", "Elongación I", "Elongación II", "Maduración"], CIC_ED = [[0, 45], [46, 135], [136, 250], [251, 315], [316, 9999]];
+const etIdx = d => d <= 45 ? 0 : d <= 135 ? 1 : d <= 250 ? 2 : d <= 315 ? 3 : 4;
+const gSis = s => !s || typeof s !== "string" ? "sin" : s === "Gravedad" || s === "Ventana" ? "grav" : s === "Secano" ? "sec" : "pres";
+const sinRiegoTxt = c => c.gs === "sec" ? "Secano" : c.gs === "pres" ? "Su sistema" : c.gs === "grav" ? "Sin suelo" : "Sin sistema";
+/** Lluvia efectiva mensual con el método del USDA (el de CROPWAT): P·(125 − 0.2·P)/125 hasta 250 mm; sobre eso, 125 + 0.1·P. */
+const peUSDA = p => !(p > 0) ? 0 : p <= 250 ? p * (125 - .2 * p) / 125 : 125 + .1 * p;
+const pctlA = (a, q) => { a = a.filter(Number.isFinite).sort((x, y) => x - y); return a.length ? a[Math.floor(q * (a.length - 1))] : NaN; };
+/** Meta (percentil 90) y mediana de las plantillas por zona y grupo de riego, con el rendimiento de la zafra pasada. */
+const CIC_REF = (() => { const m = {}, pl = {}; LOTES.forEach(l => { if (!Number.isFinite(l.tch)) return; const k = l.zona + "|" + gSis(l.riego); (m[k] = m[k] || []).push(l.tch); if (l.descrip === "PLANTILLA") (pl[k] = pl[k] || []).push(l.tch); });
+  const meta = {}, plant = {}; Object.keys(m).forEach(k => meta[k] = pctlA(m[k], .9)); Object.keys(pl).forEach(k => { if (pl[k].length >= 3) plant[k] = pctlA(pl[k], .5); }); return {meta, plant}; })();
+const cicAnio = () => P.ciclo.ini.slice(0, 4);
+const cicDe = l => { const c = CIC[l.id] || {}; return {f: c.f || P.ciclo.ini, t: c.t === "Siembra" ? "Siembra" : "Corte", propio: !!c.f, tipoPropio: !!c.t}; };
+const CIC_DIAS = {};
+function diasCiclo(ini, n) { const k = ini + "|" + n; if (CIC_DIAS[k]) return CIC_DIAS[k]; const a = [], n0 = d2n(ini); for (let d = 0; d <= n; d++) { const iso = n2d(n0 + d); a.push({iso, m: +iso.slice(5, 7) - 1, dm: diasMes(iso)}); } return CIC_DIAS[k] = a; }
+/** Productos comerciales de una aplicación: el fósforo va como DAP y el azufre como sulfato de amonio; su nitrógeno se descuenta de la urea. */
+function prodApp(a) { const pr = P.fert.prod; let dap = a.P ? a.P / (pr.dapP / 100) : 0, nDap = dap * pr.dapN / 100, sam = a.S ? a.S / (pr.samS / 100) : 0, nSam = sam * pr.samN / 100;
+  if (nDap + nSam > a.N) { nSam = Math.max(a.N - nDap, 0); sam = nSam / (pr.samN / 100); } return {urea: Math.max(a.N - nDap - nSam, 0) / (pr.urea / 100), dap, kcl: a.K ? a.K / (pr.kcl / 100) : 0, sam}; }
+/** Aplicaciones del ciclo con sus fechas: d0 y d1 son días desde el corte o la siembra. */
+function aplicaciones(F, tipo, ini, arenoso, gs) {
+  const sec = gs === "sec", rg = sec ? "con el suelo húmedo, al inicio de las lluvias" : "con riego en 24–48 horas", pr = P.fert.prod, nS = s => s ? s / (pr.samS / 100) * pr.samN / 100 : 0, nD = p => p ? p / (pr.dapP / 100) * pr.dapN / 100 : 0;
+  const n0 = d2n(ini), N = F.dN || 0, Pd = F.dP || 0, K = F.dK || 0, S = F.dS || 0, A = [], alc = F.phC === PH_CL[3] || F.phC === PH_CL[4];
+  const suelo = F.micro.filter(m => m[1] !== null).map(m => `${m[0]} ${fmt(m[1], 0)} ${m[2]}`), foliar = F.micro.filter(m => m[1] === null).map(m => m[0].toLowerCase());
+  const add = (nom, d0, d1, x, nota) => { const a = Object.assign({nom, d0, d1, desde: n2d(n0 + d0), hasta: n2d(n0 + d1), N: 0, P: 0, K: 0, S: 0, yeso: 0, otros: [], nota: nota || ""}, x); a.prod = prodApp(a); if (a.N + a.P + a.K + a.S + a.yeso > 0 || a.otros.length) A.push(a); return a; };
+  if (F.yeso > 0) add("Enmienda: yeso agrícola", tipo === "Siembra" ? -30 : 0, tipo === "Siembra" ? -15 : 20, {otros: [`Yeso ${fmt(F.yeso, 1)} t/ha`], yeso: F.yeso}, (tipo === "Siembra" ? "Incorporado antes de surcar" : sec ? "Al voleo después del corte" : "Al voleo después del corte, antes del riego de rebrote") + "; necesita lámina de lavado y buen drenaje.");
+  const fuente = (alc ? "Por el pH alcalino conviene sulfato de amonio en lugar de urea (unos 2.2 kg por cada kg de urea), o incorporar la urea. " : "") + (S ? "El azufre va como sulfato de amonio. " : "");
+  if (tipo === "Siembra") {
+    const n0s = Math.min(nD(Pd), N), nR = N - n0s, f1 = arenoso ? .6 : 1, k1 = arenoso ? .5 : 1, n1 = Math.min(nR, Math.max(nR * f1, nS(S)));   // la primera lleva al menos el N del sulfato de amonio
+    add("Siembra: fondo del surco", 0, 0, {N: n0s, P: Pd, K: K * k1, otros: suelo}, "Fósforo, potasio y menores al fondo del surco, tapados con la semilla." + (sec ? " Siembre con el suelo húmedo." : " Riego de germinación el mismo día."));
+    add("Primera de nitrógeno", 45, 60, {N: n1, K: K * (1 - k1), S}, fuente + `En banda a un costado del surco, tapada, ${rg}.`);
+    if (nR - n1 > .5) add("Segunda de nitrógeno", 90, 120, {N: nR - n1}, "Suelo arenoso: se fracciona para que la lluvia y el riego no laven el nitrógeno.");
+  } else {
+    const f1 = arenoso || N > 130 ? .6 : 1, k1 = arenoso || F.kAj ? .55 : 1, n1 = Math.min(N, Math.max(N * f1, nD(Pd) + nS(S)));   // la primera lleva al menos el N del DAP y del sulfato
+    add("Aplicación principal", 25, 35, {N: n1, P: Pd, K: K * k1, S, otros: suelo}, fuente + `En banda a 10–15 cm de la cepa, tapada, ${rg}.`);
+    if (N - n1 > .5 || k1 < 1) add("Segunda fracción", 60, 90, {N: N - n1, K: K * (1 - k1)}, (arenoso ? "Suelo arenoso" : N > 130 ? "Dosis alta de nitrógeno" : "Potasio desplazado por calcio y magnesio") + ": se fracciona para aprovecharlo mejor.");
+  }
+  if (foliar.length) add("Corrección foliar", 60, 120, {otros: foliar.map(x => x[0].toUpperCase() + x.slice(1))}, "Solo si el análisis foliar confirma la deficiencia.");
+  return A.sort((a, b) => a.d0 - b.d0);
+}
+/** Programa del ciclo de un lote: abonado, riego por gravedad recomendado frente al turno actual y toneladas esperadas. */
+function cicloLote(l) {
+  if (CIC_CACHE[l.id]) return CIC_CACHE[l.id];
+  const C = P.ciclo, fin = Number.isFinite, r = ROWBYID[l.id] || Object.assign({}, l, calc(inputsOf(l))), cd = cicDe(l), ini = cd.f, tipo = cd.t, gs = gSis(l.riego), k = l.zona + "|" + gs;
+  const zt = TCH_ZONA[l.zona] || TCH_MED, ant = fin(l.tch) ? l.tch : null, meta = CIC_REF.meta[k] || TCH_P90, techo = tipo === "Siembra" ? C.techoPl : C.techoSoca;
+  // sin cambios: la zafra pasada con la caída de plantilla a primera soca o el declive de la soca; en siembra, al menos la mediana de las plantillas de su zona
+  const base0 = tipo === "Siembra" ? Math.max(ant ?? zt, CIC_REF.plant[k] || zt) : (ant ?? zt) * (l.descrip === "PLANTILLA" ? 1 - C.caidaPl / 100 : 1 - C.declive / 100);
+  // el techo vale para todos: un rendimiento anterior por encima del techo se trata como dato dudoso
+  const dudoso = ant !== null && ant > techo, base = Math.min(base0, techo), alc = Math.max(base, Math.min(meta, techo));
+  // abonado del ciclo que empieza: nitrógeno para la meta (o lo que ya produce el lote), con la dosis mínima y máxima de Parámetros
+  const F0 = calcFert(Object.assign({}, l, {descrip: tipo === "Siembra" ? "PLANTILLA" : "SOCA", tch: alc})), PF = P.fert, iN = F0.niv.mo ? nIdx(F0.niv.mo) : null;
+  // criterio aprobado: en soca el nitrógeno va por tonelada de la meta con cualquier referencia
+  const F = tipo === "Corte" && iN !== null ? Object.assign({}, F0, {dN: Math.round(Math.min(PF.nMax[iN], Math.max(PF.nMin[iN], PF.nTC[iN] * alc)) / 5) * 5}) : F0;
+  // suelo: índice de fertilidad con los nutrientes bajos corregidos por el programa
+  let IFp = F.IF; if (fin(F.IF)) { const sc = Object.assign({}, F.sc); ["p", "pot", "s", "zn", "mg", "b", "cu"].forEach(q => { if (fin(sc[q]) && F.niv[q] === "Bajo") sc[q] = Math.max(sc[q], .95); }); if (F.kAj && fin(sc.pot)) sc.pot = Math.max(sc.pot, .95);
+    let sw = 0, sl = 0; Object.entries(P.fert.pesos).forEach(([q, w]) => { const s = sc[q]; if (!fin(s) || !(w > 0)) return; sw += w; sl += w * Math.log(Math.max(s, .05)); }); if (sw) IFp = 100 * Math.exp(sl / sw); }
+  const fSuelo = fin(F.IF) && fin(IFp) ? Math.max(1, Math.min(1 + C.topeSuelo / 100, 1 + .5 * (IFp - F.IF) / 100)) : 1;
+  // agua: balance diario desde el corte o la siembra hasta el agoste, con la lluvia normal
+  const ag = P.agoste > 0 ? P.agoste : 330, eff = fin(r.eff) && r.eff > 0 ? r.eff / 100 : .55, fop = fin(r.fOp) && r.fOp > 0 ? r.fOp : 10, p = fin(r.ag) ? r.ag / 100 : .5, ok = gs === "grav" && fin(r.adMm) && r.adMm > 0 && !!r.grupo;
+  const sim = modo => {
+    const D = diasCiclo(ini, ag), PE = C.lluvia.map(peUSDA), adMm = r.adMm, g = r.grupo, et = CIC_ET.map((n, i) => ({n, d0: CIC_ED[i][0], d1: Math.min(CIC_ED[i][1], ag), riegos: 0, neta: 0, bruta: 0, sE: 0, sA: 0}));
+    let dr = tipo === "Siembra" ? 0 : adMm * raizCm(1, g) / 100 * p, sE = 0, sA = 0, ult = -999; const R = [];
+    if (tipo === "Siembra") { R.push({d: 0, f: ini, neta: C.germ * eff, bruta: C.germ, e: 0}); et[0].riegos++; et[0].neta += C.germ * eff; et[0].bruta += C.germ; ult = 0; }
+    for (let d = 1; d <= ag; d++) { const x0 = D[d], kc = kcOf(d)[0], pe = PE[x0.m] / x0.dm, taw = adMm * raizCm(d, g) / 100, raw = taw * p;
+      const ks = dr > raw && taw > 0 ? Math.max(0, (taw - dr) / ((1 - p) * taw)) : 1, etc = P.et0[x0.m][0] * kc, eta = ks * etc, E = et[etIdx(d)]; let x = Math.min(taw, Math.max(0, dr + eta - pe));
+      E.sE += etc; E.sA += eta; sE += etc; sA += eta;
+      const riega = modo === "rec" ? x + Math.max(etc - pe, 0) > raw && d - ult >= C.intMin : d - ult >= fop && x > .3 * raw;
+      if (riega) { const b = Math.max(x / eff, C.minB); R.push({d, f: x0.iso, neta: x, bruta: b, e: etIdx(d)}); E.riegos++; E.neta += x; E.bruta += b; x = Math.max(0, x - b * eff); ult = d; }
+      dr = x; }
+    const rel = sE > 0 ? sA / sE : 1; et.forEach(e => e.rel = e.sE > 0 ? e.sA / e.sE : 1);
+    return {rel, fa: Math.max(0, 1 - C.ky * (1 - rel)), R, et, n: R.length, neta: sum(R.map(x => x.neta)), bruta: sum(R.map(x => x.bruta))}; };
+  const rec = ok ? sim("rec") : null, act = ok ? sim("act") : null;
+  const fAgua = rec && act ? Math.max(1, Math.min(1 + C.topeAgua / 100, rec.fa / Math.max(act.fa, .4))) : 1;
+  const prog = Math.min(base * fSuelo * fAgua, alc), A = aplicaciones(F, tipo, ini, r.grupo === "Arenosos", gs), a = l.area || 0;
+  const pr = {urea: sum(A.map(x => x.prod.urea)), dap: sum(A.map(x => x.prod.dap)), kcl: sum(A.map(x => x.prod.kcl)), sam: sum(A.map(x => x.prod.sam))};
+  return CIC_CACHE[l.id] = {l, id: l.id, area: a, zona: l.zona, finca: l.finca, riego: l.riego, gs, tex: r.tex, grupo: r.grupo, ini, tipo, propio: cd.propio, fin: n2d(d2n(ini) + 365), agoste: n2d(d2n(ini) + ag),
+    ant, base, meta, alc, techo, fSuelo, fAgua, IF: F.IF, IFp, prog, t: prog * a, tBase: base * a, tAlc: alc * a, az: prog * a * C.kgAz / 1000, F, dNant: r.F ? r.F.dN : null, A, pr,
+    rec, act, eff, fop, fopSup: !!r.fopSup, dudoso, renovar: tipo === "Corte" && l.nc >= 6, sinSuelo: !fin(F.IF)};
+}
+const cicFilas = () => FILT.map(r => BYID[r.id]).filter(Boolean).map(cicloLote);
+const mesCorto = ym => MES[+ym.slice(5, 7) - 1] + " " + ym.slice(2, 4);
+/** Totales del ciclo para un grupo de lotes. */
+function cicTot(L) {
+  const T = {n: L.length, ha: 0, haAnt: 0, tAnt: 0, tBase: 0, t: 0, tAlc: 0, az: 0, N: 0, P: 0, K: 0, S: 0, yeso: 0, urea: 0, dap: 0, kcl: 0, sam: 0, g: {n: 0, ha: 0, riegos: 0, mm: 0, m3: 0, relR: 0, relA: 0, rieA: 0, mac: 0, macA: 0, estr: 0}, meses: new Map(), quin: new Map(), apps: new Map()};
+  L.forEach(c => { const a = c.area; T.ha += a; if (c.ant !== null) { T.haAnt += a; T.tAnt += c.ant * a; } T.tBase += c.tBase; T.t += c.t; T.tAlc += c.tAlc; T.az += c.az;
+    c.A.forEach(x => { T.N += x.N * a; T.P += x.P * a; T.K += x.K * a; T.S += x.S * a; ["urea", "dap", "kcl", "sam"].forEach(q => T[q] += x.prod[q] * a);
+      const qk = x.desde.slice(0, 7) + (+x.desde.slice(8) <= 15 ? "a" : "b"), Q = T.quin.get(qk) || {k: qk, lotes: new Set(), urea: 0, dap: 0, kcl: 0, sam: 0, yeso: 0}; Q.lotes.add(c.id); Q.yeso += x.yeso * a; T.yeso += x.yeso * a; ["urea", "dap", "kcl", "sam"].forEach(q => Q[q] += x.prod[q] * a); T.quin.set(qk, Q);
+      const ak = c.tipo + "|" + x.nom, X = T.apps.get(ak) || {tipo: c.tipo, nom: x.nom, d0: x.d0, d1: x.d1, desde: x.desde, hasta: x.hasta, ha: 0, n: 0, N: 0, P: 0, K: 0, urea: 0, dap: 0, kcl: 0, sam: 0};
+      X.ha += a; X.n++; X.N += x.N * a; X.P += x.P * a; X.K += x.K * a; ["urea", "dap", "kcl", "sam"].forEach(q => X[q] += x.prod[q] * a); if (x.desde < X.desde) X.desde = x.desde; if (x.hasta > X.hasta) X.hasta = x.hasta; T.apps.set(ak, X); });
+    if (c.rec) { const g = T.g; g.n++; g.ha += a; g.riegos += c.rec.n * a; g.mm += c.rec.bruta * a; g.m3 += c.rec.bruta * 10 * a; g.relR += c.rec.rel * a; g.relA += c.act.rel * a; g.rieA += c.act.n * a; g.mac += c.rec.et[1].rel * a; g.macA += c.act.et[1].rel * a; if (c.act.et[1].rel < .95) g.estr++;
+      c.rec.R.forEach(x => { const mk = x.f.slice(0, 7), M = T.meses.get(mk) || {k: mk, riegos: 0, mm: 0, m3: 0, lotes: new Set()}; M.riegos += a; M.mm += x.bruta * a; M.m3 += x.bruta * 10 * a; M.lotes.add(c.id); T.meses.set(mk, M); }); } });
+  return T;
+}
+function renderCiclo() {
+  const L = cicFilas(), T = cicTot(L), g = T.g, an = cicAnio(), surf = css("--surface"), nP = L.filter(c => c.propio).length;
+  $("#cIni").value = P.ciclo.ini; $("#fCicBtn").textContent = `Ciclo ${an}`; $("#cicT").textContent = `Programa del ciclo ${an}`;
+  $("#cicSub").textContent = `Inicio general: ${fd(P.ciclo.ini)}. ${nP ? `${plu(nP, "lote tiene", "lotes tienen")} su propia fecha de corte o siembra.` : "Ningún lote tiene todavía su propia fecha de corte o siembra."} Lluvia normal de Rivas solo en este programa.`;
+  const tha = T.ha ? T.t / T.ha : NaN, thaA = T.haAnt ? T.tAnt / T.haAnt : NaN;
+  hero(L.length ? `${fmt(T.t, 0)} toneladas de caña posibles en el ciclo ${an}` : "No hay lotes en el filtro", L.length ? [[uni(fmt(tha, 1), "t/ha"), `con el programa; sin él ${fmt(T.ha ? T.tBase / T.ha : NaN, 1)}, zafra pasada ${fmt(thaA, 1)}`], [uni((T.t >= T.tBase ? "+" : "") + fmt(T.t - T.tBase, 0), "t"), `frente a seguir igual (${fmt(T.tBase, 0)} t)`],
+    [uni(fmt(g.m3 / 1e6, 1), "millones de m³"), g.n ? `de agua en gravedad, ${fmt(g.riegos / g.ha, 0)} riegos por lote` : "sin lotes de gravedad en el filtro"], [uni(fmt(T.az, 0), "t"), `de azúcar a ${fmt(P.ciclo.kgAz, 0)} kg por tonelada`]] : [],
+    `<button class="prin" data-cxls="1">Excel del ciclo</button>`);
+  // --- por zona
+  const Z = [...groupBy(L, "zona")].map(([z, rs]) => ({z, T: cicTot(rs)})).filter(z => z.T.ha > 0).sort((a, b) => natCmp(a.z, b.z));
+  $("#cicZSub").textContent = "Miles de toneladas. Zafra pasada: solo lotes con rendimiento registrado. Alcanzable: la meta de cada lote, su percentil 90 de zona y grupo de riego.";
+  const k1 = x => x / 1000, colA = css("--neutral"), colP = css("--petrol"), colM = css("--ink");
+  plot("chCicZ", [{type: "bar", name: "Seguir igual", x: Z.map(z => z.z), y: Z.map(z => k1(z.T.tBase)), marker: {color: colA, line: {color: surf, width: 2}}, hovertemplate: "<b>%{x}</b><br>Seguir igual: %{y:.1f} mil t<extra></extra>"},
+    {type: "bar", name: "Con el programa", x: Z.map(z => z.z), y: Z.map(z => k1(z.T.t)), marker: {color: colP, line: {color: surf, width: 2}}, text: Z.map(z => fmt(k1(z.T.t), 0)), textposition: "outside", textfont: {color: css("--ink"), size: 12.5}, hovertemplate: "<b>%{x}</b><br>Con el programa: %{y:.1f} mil t<extra></extra>"},
+    {type: "scatter", mode: "markers", name: "Alcanzable", x: Z.map(z => z.z), y: Z.map(z => k1(z.T.tAlc)), marker: {symbol: "line-ew", size: 34, line: {color: colM, width: 3}}, hovertemplate: "<b>%{x}</b><br>Alcanzable: %{y:.1f} mil t<extra></extra>"}],
+    lay({barmode: "group", bargap: .35, yaxis: {ticksuffix: " mil t", rangemode: "tozero"}, margin: {t: 34}}));
+  const fz = (n, x, tot) => `<tr${tot ? ' class="tot"' : ""}><td><b>${esc(n)}</b></td><td class="num">${fmt(x.ha, 0)}</td><td class="num">${fmt(x.tAnt, 0)}</td><td class="num">${fmt(x.tBase, 0)}</td><td class="num"><b>${fmt(x.t, 0)}</b></td><td class="num">${fmt(x.ha ? x.t / x.ha : NaN, 1)}</td><td class="num">${fmt(x.tAlc, 0)}</td><td class="num">${fmt(x.tAlc - x.t, 0)}</td></tr>`;
+  $("#tCicZ").innerHTML = `<thead><tr><th>Zona</th><th class="num">Área (ha)</th><th class="num">Zafra pasada (t)</th><th class="num">Seguir igual (t)</th><th class="num">Con el programa (t)</th><th class="num">t/ha</th><th class="num">Alcanzable (t)</th><th class="num">Falta para la meta (t)</th></tr></thead><tbody>${Z.map(z => fz(z.z, z.T)).join("")}${Z.length > 1 ? fz("Total", T, 1) : ""}</tbody>`;
+  const ren = L.filter(c => c.renovar), sinT = L.filter(c => c.ant === null).length;
+  $("#insCicZ").innerHTML = !L.length ? "Sin lotes." : `Con el programa se esperan <b>${fmt(T.t - T.tBase, 0)} t más</b> que siguiendo igual. Para llegar a lo alcanzable faltan <b>${fmt(T.tAlc - T.t, 0)} t</b>: esa brecha no se cierra solo con abono y agua (variedad, población, edad de la cepa, maleza).` +
+    (ren.length ? ` <b>${plu(ren.length, "lote", "lotes")} (${fmt(sum(ren.map(c => c.area)), 0)} ha) van por seis cortes o más</b>: son candidatos a renovar; marque «Siembra» en su programa para ver el cambio.` : "") + (sinT ? ` ${plu(sinT, "lote no tiene", "lotes no tienen")} rendimiento anterior: se usa la mediana de su zona.` : "") + (L.some(c => c.dudoso) ? ` ${plu(L.filter(c => c.dudoso).length, "lote tiene", "lotes tienen")} un rendimiento anterior por encima del techo: revise el dato (se calcula con el techo).` : "");
+  // --- riego por gravedad mes a mes
+  const M = [...T.meses.values()].sort((a, b) => a.k.localeCompare(b.k)), PE = P.ciclo.lluvia.map(peUSDA);
+  $("#cicRSub").textContent = g.n ? `Riegos por lote en cada mes, ${plu(g.n, "lote", "lotes")} de gravedad y ventana (${fmt(g.ha, 0)} ha), desde su fecha de inicio hasta el agoste.` : "No hay lotes de gravedad o ventana en el filtro.";
+  plot("chCicR", [{type: "bar", x: M.map(m => mesCorto(m.k)), y: M.map(m => m.riegos / g.ha), marker: {color: colP, line: {color: surf, width: 2}}, text: M.map(m => fmt(m.riegos / g.ha, 1)), textposition: "outside", textfont: {color: css("--ink"), size: 12.5},
+    customdata: M.map(m => [fmt(m.mm / g.ha, 0), fmt(m.m3 / 1e6, 2), fmt(PE[+m.k.slice(5, 7) - 1], 0)]), hovertemplate: "<b>%{x}</b><br>%{y:.1f} riegos por lote<br>%{customdata[0]} mm brutos por lote<br>%{customdata[1]} millones de m³ en total<br>Lluvia efectiva normal: %{customdata[2]} mm<extra></extra>"}],
+    lay({showlegend: false, yaxis: {rangemode: "tozero"}, margin: {t: 34}}));
+  $("#tCicR").innerHTML = `<thead><tr><th>Mes</th><th class="num">Lotes que riegan</th><th class="num">Riegos por lote</th><th class="num">Lámina bruta por lote (mm)</th><th class="num">Agua (miles de m³)</th><th class="num">Lluvia efectiva normal (mm)</th></tr></thead><tbody>` +
+    M.map(m => `<tr><td><b>${mesCorto(m.k)}</b></td><td class="num">${m.lotes.size}</td><td class="num">${fmt(m.riegos / g.ha, 1)}</td><td class="num">${fmt(m.mm / g.ha, 0)}</td><td class="num">${fmt(m.m3 / 1000, 0)}</td><td class="num">${fmt(PE[+m.k.slice(5, 7) - 1], 0)}</td></tr>`).join("") +
+    (M.length ? `<tr class="tot"><td><b>Ciclo</b></td><td class="num">${g.n}</td><td class="num">${fmt(g.riegos / g.ha, 1)}</td><td class="num">${fmt(g.mm / g.ha, 0)}</td><td class="num">${fmt(g.m3 / 1000, 0)}</td><td></td></tr>` : `<tr><td colspan="6">Sin riegos por gravedad en el filtro.</td></tr>`) + "</tbody>";
+  $("#insCicR").innerHTML = g.n ? `Con el programa la caña recibe el <b>${fmt(100 * g.relR / g.ha, 0)} %</b> del agua que pide en el ciclo; con el turno actual de cada lote, el <b>${fmt(100 * g.relA / g.ha, 0)} %</b> (${fmt(g.rieA / g.ha, 0)} riegos). ` +
+    (g.estr ? `En macollamiento, que define la población de tallos, <b>${plu(g.estr, "lote pasa", "lotes pasan")} estrés con el turno actual</b> (ETa/ETc ${fmt(g.macA / g.ha, 2)} frente a ${fmt(g.mac / g.ha, 2)} con el programa): ahí está el mayor aporte del riego al rendimiento.` : "El turno actual ya cubre el macollamiento.") : "Los lotes presurizados se riegan según su sistema; los de secano dependen de la lluvia.";
+  // --- calendario de fertilización y compras
+  const AP = [...T.apps.values()].sort((a, b) => (a.tipo === b.tipo ? 0 : a.tipo === "Corte" ? -1 : 1) || a.d0 - b.d0), t1 = x => x < 50 ? "—" : fmt(x / 1000, x < 1e4 ? 1 : 0), rng = x => x.d0 === x.d1 ? `día ${x.d0}` : x.d0 < 0 ? `${-x.d0} a ${-x.d1} días antes` : `${x.d0} a ${x.d1} días`;
+  $("#cicFSub").textContent = "Toneladas de nutriente y de producto para los lotes del filtro. Fechas: del primer al último lote que entra en cada aplicación.";
+  $("#tCicF").innerHTML = `<thead><tr><th>Ciclo</th><th>Aplicación</th><th>Cuándo</th><th>Fechas</th><th class="num">Área (ha)</th><th class="num">N (t)</th><th class="num">P₂O₅ (t)</th><th class="num">K₂O (t)</th><th class="num">Urea (t)</th><th class="num">DAP (t)</th><th class="num">Cloruro de potasio (t)</th><th class="num">Sulfato de amonio (t)</th></tr></thead><tbody>` +
+    (AP.length ? AP.map(x => `<tr><td>${x.tipo === "Siembra" ? "Plantilla" : "Soca"}</td><td><b>${esc(x.nom)}</b></td><td>${rng(x)}</td><td>${fd(x.desde)} a ${fd(x.hasta)}</td><td class="num">${fmt(x.ha, 0)}</td><td class="num">${t1(x.N)}</td><td class="num">${t1(x.P)}</td><td class="num">${t1(x.K)}</td><td class="num">${t1(x.urea)}</td><td class="num">${t1(x.dap)}</td><td class="num">${t1(x.kcl)}</td><td class="num">${t1(x.sam)}</td></tr>`).join("") +
+      `<tr class="tot"><td colspan="4"><b>Ciclo</b></td><td class="num">${fmt(T.ha, 0)}</td><td class="num">${t1(T.N)}</td><td class="num">${t1(T.P)}</td><td class="num">${t1(T.K)}</td><td class="num">${t1(T.urea)}</td><td class="num">${t1(T.dap)}</td><td class="num">${t1(T.kcl)}</td><td class="num">${t1(T.sam)}</td></tr>` : `<tr><td colspan="12">Sin lotes con datos de suelo en el filtro.</td></tr>`) + "</tbody>";
+  const Q = [...T.quin.values()].sort((a, b) => a.k.localeCompare(b.k)), qn = k => `${k.slice(-1) === "a" ? "1.ª" : "2.ª"} de ${MES[+k.slice(5, 7) - 1].toLowerCase()} ${k.slice(0, 4)}`;
+  $("#tCicQ").innerHTML = `<thead><tr><th>Quincena</th><th class="num">Lotes</th><th class="num">Urea (t)</th><th class="num">DAP (t)</th><th class="num">Cloruro de potasio (t)</th><th class="num">Sulfato de amonio (t)</th><th class="num">Total (t)</th><th class="num">Yeso (t)</th></tr></thead><tbody>` +
+    Q.map(q => `<tr><td><b>${qn(q.k)}</b></td><td class="num">${fmt(q.lotes.size, 0)}</td><td class="num">${t1(q.urea)}</td><td class="num">${t1(q.dap)}</td><td class="num">${t1(q.kcl)}</td><td class="num">${t1(q.sam)}</td><td class="num"><b>${t1(q.urea + q.dap + q.kcl + q.sam)}</b></td><td class="num">${q.yeso > 0 ? fmt(q.yeso, q.yeso < 10 ? 1 : 0) : "—"}</td></tr>`).join("") + "</tbody>";
+  // --- tabla por lote
+  const o = state.cOrden || "gan", rows = [...L].sort((a, b) => o === "id" ? natCmp(a.id, b.id) : o === "area" ? b.area - a.area : o === "fecha" ? a.ini.localeCompare(b.ini) || natCmp(a.id, b.id) : (b.tAlc - b.t) - (a.tAlc - a.t) || b.area - a.area);
+  const npk = c => `${fmt(sum(c.A.map(x => x.N)), 0)}-${fmt(sum(c.A.map(x => x.P)), 0)}-${fmt(sum(c.A.map(x => x.K)), 0)}`;
+  tabla("Cic", ["Lote", "Finca", "Inicio", "#Área (ha)", "#Zafra pasada", "#Con el programa", "#Meta", "#Caña (t)", "#N-P₂O₅-K₂O (kg/ha)", "#Riegos"], rows, c => `<tr class="clk" data-cic="${esc(c.id)}"><td>${lk(c.id)}</td><td>${esc(c.finca)}</td><td>${fd(c.ini)} <small>${c.tipo === "Siembra" ? "siembra" : "corte"}${c.propio ? "" : ", general"}</small>${c.renovar ? ' <span class="lv warn">6+ cortes</span>' : ""}</td>` +
+    `<td class="num">${fmt(c.area, 1)}</td><td class="num">${c.ant === null ? "—" : fmt(c.ant, 1)}${c.dudoso ? ' <span class="lv bad" title="Pasa del techo: se calcula con el techo">dudoso</span>' : ""}</td><td class="num"><b>${fmt(c.prog, 1)}</b></td><td class="num">${fmt(c.alc, 0)}</td><td class="num">${fmt(c.t, 0)}</td><td class="num">${c.sinSuelo ? "—" : npk(c)}</td><td class="num">${c.rec ? c.rec.n : sinRiegoTxt(c)}</td></tr>`, "No hay lotes en el filtro.");
+  $("#cicNote").textContent = `Meta: percentil 90 de su zona y grupo de riego, o lo que ya produce el lote si es más. Riegos: los que recomienda el balance para gravedad y ventana; los lotes presurizados siguen su sistema.`;
+}
+function renderCicloLote(l) {
+  const c = cicloLote(l), C = P.ciclo, F = c.F, a = c.area, an = cicAnio(), sac = kg => Math.ceil(kg / P.fert.saco);
+  const own = CIC[l.id] || {}, k = l.id + JSON.stringify(own); if (state._cic !== k) { state._cic = k; $("#clF").value = own.f || ""; $("#clT").value = own.t === "Siembra" ? "Siembra" : "Corte"; }
+  $("#clF").placeholder = C.ini; $("#clDel").classList.toggle("hide", !CIC[l.id]);
+  $("#clNota").textContent = CIC[l.id] ? "Guardado en este equipo." : `Sin fecha propia: usa la fecha general, ${fd(C.ini)}.`;
+  hero(`Lote ${l.id}: ${fmt(c.prog, 1)} t/ha posibles en el ciclo ${an}`, [[uni(fmt(c.t, 0), "t"), `de caña en ${fmt(a, 1)} ha (${fmt(c.az, 1)} t de azúcar)`], [c.ant === null ? "—" : uni(fmt(c.ant, 1), "t/ha"), c.ant === null ? "sin rendimiento anterior" : "en la zafra pasada"],
+    [c.sinSuelo ? "—" : `${fmt(sum(c.A.map(x => x.N)), 0)}-${fmt(sum(c.A.map(x => x.P)), 0)}-${fmt(sum(c.A.map(x => x.K)), 0)}`, "kg/ha de N, P₂O₅ y K₂O"], c.rec ? [uni(c.rec.n, "riegos"), `${fmt(c.rec.bruta, 0)} mm brutos, ${fmt(c.rec.bruta * 10 * a, 0)} m³`] : [sinRiegoTxt(c), c.gs === "sec" ? "depende de la lluvia" : c.gs === "pres" ? "riego presurizado" : c.gs === "grav" ? "faltan datos de suelo" : "sin sistema de riego registrado"]]);
+  const pct = f => (f >= 1 ? "+" : "") + fmt(100 * (f - 1), 1) + " %";
+  $("#clTxt").innerHTML = `${c.tipo === "Siembra" ? "Se renueva el" : "Se corta el"} <b>${fd(c.ini)}</b>${c.propio ? "" : " (fecha general)"}: ${c.tipo === "Siembra" ? "lleva el programa de plantilla" : `sigue en soca${l.nc ? `, ${l.nc + 1}.º corte` : ""}`}. Corte previsto hacia el <b>${fd(c.fin)}</b>; agoste desde el ${fd(c.agoste)}. ` +
+    `Sin cambios se esperan <b>${fmt(c.base, 1)} t/ha</b>${c.tipo === "Siembra" ? " (plantilla de su zona)" : l.descrip === "PLANTILLA" ? ` (la plantilla baja ${fmt(C.caidaPl, 0)} % en la primera soca)` : ` (declive de la soca de ${fmt(C.declive, 0)} % por año)`}. ` +
+    `Corregir el suelo suma <b>${pct(c.fSuelo)}</b>${c.sinSuelo ? " (sin análisis)" : ""} y regar a tiempo <b>${pct(c.fAgua)}</b>${c.rec ? ` frente al turno actual de ${c.fop} días${c.fopSup ? ", supuesto" : ""}` : ""}: <b>${fmt(c.prog, 1)} t/ha</b>. ` +
+    `La meta es <b>${fmt(c.alc, 0)} t/ha</b> (${c.alc > c.meta + .05 ? "lo que ya produce el lote, más que el percentil 90 de su zona y grupo de riego" : `percentil 90 de su zona y grupo de riego${c.meta > c.techo ? `, con el techo de ${fmt(c.techo, 0)} t/ha` : ""}`})${c.prog >= c.alc - .05 ? ", y el programa la alcanza" : `; lo que falta (${fmt(c.alc - c.prog, 1)} t/ha) depende de otros factores`}.` + (c.dudoso ? ` <b>El rendimiento anterior (${fmt(c.ant, 1)} t/ha) pasa del techo de ${fmt(c.techo, 0)} t/ha: revise el dato; se calcula con el techo.</b>` : "") + (c.renovar ? ` <b>Lleva ${l.nc} cortes: es candidato a renovar.</b> Elija «Siembra» para comparar.` : "");
+  // --- fertilización
+  const fx = v => v > .4 ? `<b>${fmt(v, 0)}</b>` : "—";
+  $("#clFSub").textContent = c.sinSuelo ? "El lote no tiene datos de suelo: no se puede recomendar el abonado." : `kg por hectárea; total del lote en kg y en sacos de ${P.fert.saco} kg. Nitrógeno para ${fmt(c.alc, 0)} t/ha${c.dNant !== null && c.dNant !== F.dN ? ` (el plan general usa ${fmt(c.dNant, 0)} kg de N con el rendimiento anterior)` : ""}.`;
+  const pl = (x, q) => x.prod[q] > .4 ? `${fmt(x.prod[q], 0)}<br><small>${fmt(x.prod[q] * a, 0)} kg · ${sac(x.prod[q] * a)} sacos</small>` : "—";
+  $("#tClF").innerHTML = c.sinSuelo ? "" : `<thead><tr><th>Aplicación</th><th>Fechas</th><th class="num">N</th><th class="num">P₂O₅</th><th class="num">K₂O</th><th class="num">S</th><th class="num">Urea</th><th class="num">DAP</th><th class="num">Cloruro de potasio</th><th class="num">Sulfato de amonio</th><th>Cómo</th></tr></thead><tbody>` +
+    c.A.map(x => `<tr><td><b>${esc(x.nom)}</b>${x.otros.length ? `<br><small>${esc(x.otros.join("; "))}</small>` : ""}</td><td>${x.desde === x.hasta ? fd(x.desde) : `${fd(x.desde)} a ${fd(x.hasta)}`}</td><td class="num">${fx(x.N)}</td><td class="num">${fx(x.P)}</td><td class="num">${fx(x.K)}</td><td class="num">${fx(x.S)}</td><td class="num">${pl(x, "urea")}</td><td class="num">${pl(x, "dap")}</td><td class="num">${pl(x, "kcl")}</td><td class="num">${pl(x, "sam")}</td><td style="white-space:normal;min-width:220px">${esc(x.nota)}</td></tr>`).join("") +
+    `<tr class="tot"><td colspan="2"><b>Ciclo</b></td><td class="num">${fmt(sum(c.A.map(x => x.N)), 0)}</td><td class="num">${fmt(sum(c.A.map(x => x.P)), 0)}</td><td class="num">${fmt(sum(c.A.map(x => x.K)), 0)}</td><td class="num">${fmt(sum(c.A.map(x => x.S)), 0)}</td>${["urea", "dap", "kcl", "sam"].map(q => `<td class="num">${c.pr[q] > .4 ? `${fmt(c.pr[q], 0)} <small>${sac(c.pr[q] * a)} sacos</small>` : "—"}</td>`).join("")}<td></td></tr></tbody>`;
+  $("#clFIns").innerHTML = c.sinSuelo ? "Tome una muestra de suelo de este lote." : (F.lim.length ? `Lo que más limita: <b>${esc(F.lim.slice(0, 3).map(x => x.s).join(", "))}</b>. ` : "Sin limitantes en el análisis. ") + `No aplique nitrógeno después del <b>${fd(n2d(d2n(c.ini) + 120))}</b>: a esa edad ya no lo aprovecha y retrasa la maduración.` + (F.interp.length ? " Dosis apoyadas en suelo interpolado: confírmelas con un análisis." : "");
+  // --- riego
+  $("#clRT").textContent = c.rec ? `Riego por ${l.riego === "Ventana" ? "ventana" : "gravedad"} recomendado` : "Riego";
+  if (!c.rec) { $("#clRSub").textContent = c.gs === "sec" ? "Lote de secano: depende de la lluvia." : c.gs === "pres" ? `Lote con ${l.riego}: se riega según su sistema (la pestaña Agua da su turno).` : c.gs === "sin" ? "El lote no tiene sistema de riego registrado." : "Faltan datos de suelo para el balance."; $("#tClE").innerHTML = ""; $("#tClR").innerHTML = ""; $("#clRIns").textContent = ""; return; }
+  $("#clRSub").textContent = `Balance diario desde el ${fd(c.ini)} hasta el agoste, con la lluvia normal de Rivas. Eficiencia ${fmt(c.eff * 100, 0)} %, lámina bruta mínima ${fmt(C.minB, 0)} mm por riego.`;
+  const cada = e => { const ds = c.rec.R.filter(x => x.d >= e.d0 && x.d <= e.d1).map(x => x.d); return ds.length > 1 ? Math.round((ds[ds.length - 1] - ds[0]) / (ds.length - 1)) : null; };
+  $("#tClE").innerHTML = `<thead><tr><th>Etapa</th><th>Fechas</th><th class="num">Riegos</th><th class="num">Cada (días)</th><th class="num">Lámina bruta (mm)</th><th class="num">Agua que recibe, con el programa</th><th class="num">Con el turno de ${c.fop} días</th></tr></thead><tbody>` +
+    c.rec.et.filter(e => e.d1 >= e.d0).map((e, i) => { const q = c.act.et[i]; return `<tr><td><b>${e.n}</b> <small>${e.d0}–${e.d1} d</small></td><td>${fd(n2d(d2n(c.ini) + e.d0))} a ${fd(n2d(d2n(c.ini) + e.d1))}</td><td class="num"><b>${e.riegos}</b></td><td class="num">${cada(e) ?? "—"}</td><td class="num">${fmt(e.bruta, 0)}</td><td class="num">${fmt(100 * e.rel, 0)} %</td><td class="num${q.rel < .95 ? " mal" : ""}">${fmt(100 * q.rel, 0)} %</td></tr>`; }).join("") +
+    `<tr class="tot"><td colspan="2"><b>Ciclo</b></td><td class="num">${c.rec.n}</td><td></td><td class="num">${fmt(c.rec.bruta, 0)}</td><td class="num">${fmt(100 * c.rec.rel, 0)} %</td><td class="num">${fmt(100 * c.act.rel, 0)} %</td></tr></tbody>`;
+  const MM = new Map(); c.rec.R.forEach(x => { const m = x.f.slice(0, 7), o = MM.get(m) || {k: m, R: []}; o.R.push(x); MM.set(m, o); });
+  $("#tClR").innerHTML = `<thead><tr><th>Mes</th><th class="num">Riegos</th><th>Fechas sugeridas</th><th class="num">Lámina neta (mm)</th><th class="num">Lámina bruta (mm)</th><th class="num">Agua del lote (m³)</th></tr></thead><tbody>` +
+    [...MM.values()].map(m => `<tr><td><b>${mesCorto(m.k)}</b></td><td class="num">${m.R.length}</td><td style="white-space:normal">${m.R.map(x => fds(x.f)).join(", ")}</td><td class="num">${fmt(sum(m.R.map(x => x.neta)), 0)}</td><td class="num">${fmt(sum(m.R.map(x => x.bruta)), 0)}</td><td class="num">${fmt(sum(m.R.map(x => x.bruta)) * 10 * a, 0)}</td></tr>`).join("") + "</tbody>";
+  const mac = c.act.et[1].rel, gan = c.rec.rel - c.act.rel;
+  $("#clRIns").innerHTML = `Con el programa el lote recibe <b>${fmt(c.rec.bruta * 10, 0)} m³/ha</b> en ${c.rec.n} riegos; con el turno actual, ${fmt(c.act.bruta * 10, 0)} m³/ha en ${c.act.n}. ` + (mac < .95 ? `El turno actual deja a la caña con el <b>${fmt(100 * mac, 0)} %</b> del agua en macollamiento: ahí se pierde población de tallos.` : gan > .005 ? (c.rec.bruta <= c.act.bruta * 1.05 ? "La diferencia está en regar en el momento justo, no en regar más." : `El programa aplica ${fmt((c.rec.bruta - c.act.bruta) * 10, 0)} m³/ha más, en las etapas en que el turno actual se queda corto.`) : "El turno actual ya cubre lo que pide el cultivo.") +
+    " Las fechas suponen lluvia normal: si llueve, corra el riego siguiente.";
+}
+/** Tarjeta de Parámetros del programa del ciclo. */
+function tarjetaCiclo(card, tb, pin) { const C = P.ciclo;
+  return card("Programa del ciclo · lluvia y rendimiento", "La lluvia normal (mm/mes) solo se usa en el programa del ciclo, convertida en lluvia efectiva con el método del USDA; el resto de la app usa la lluvia efectiva de la tarjeta Clima. La fecha de inicio se cambia en Suelo y fertilidad, Ciclo.",
+    tb(["Mes", "Lluvia normal (mm/mes)"], MES.map((m, i) => `<tr><td><b>${m}</b></td><td class="num">${pin(`ciclo|lluvia|${i}`, C.lluvia[i], 1, 0, 900)}</td></tr>`)) + `<div style="height:12px"></div>` +
+    tb(["Criterio", "Valor"], [["Lámina bruta mínima por riego (mm)", "minB", 5, 0, 200], ["Días mínimos entre riegos", "intMin", 1, 1, 30], ["Riego de germinación en siembra (mm)", "germ", 5, 0, 200], ["Respuesta del rendimiento al agua (Ky, FAO 33)", "ky", .05, 0, 3],
+      ["Ganancia máxima por corregir el suelo (%)", "topeSuelo", 1, 0, 50], ["Ganancia máxima por regar a tiempo (%)", "topeAgua", 1, 0, 50], ["Caída de plantilla a primera soca (%)", "caidaPl", 1, 0, 50], ["Declive anual de la soca (%)", "declive", 1, 0, 50],
+      ["Techo de rendimiento en soca (t/ha)", "techoSoca", 5, 30, 300], ["Techo de rendimiento en plantilla (t/ha)", "techoPl", 5, 30, 300], ["Azúcar por tonelada de caña (kg)", "kgAz", 1, 30, 200]].map(([n, q, s, a, b]) => `<tr><td><b>${n}</b></td><td class="num">${pin(`ciclo|${q}`, C[q], s, a, b)}</td></tr>`))); }
+function initCiclo() {
+  $("#fCicBtn").textContent = "Ciclo " + cicAnio();
+  // mientras se escribe la fecha no se corrige nada: al salir del campo, si quedó mal, vuelve a la vigente
+  $("#cIni").addEventListener("blur", e => { if (e.target.value !== P.ciclo.ini && !parseFecha(e.target.value)) { e.target.value = P.ciclo.ini; toast("Escriba una fecha entre 2020 y 2040"); } });
+  $("#cIni").addEventListener("change", e => { const v = parseFecha(e.target.value); if (!v || v === P.ciclo.ini) return; P.ciclo.ini = v; saveP(); CIC_CACHE = {}; renderAll(); toast(`Inicio del ciclo: ${fd(v)}`); });
+  $("#cOrden").addEventListener("change", e => { state.cOrden = e.target.value; PG.Cic = 0; renderFert(); });
+  [$("#cXls"), $("#cXls2")].forEach(b => b.addEventListener("click", exportCiclo));
+  document.addEventListener("click", e => { if (e.target.closest("[data-cxls]")) { exportCiclo(); return; } const el = e.target.closest("[data-cic]"); if (el) openLote(el.dataset.cic, "cic"); });
+  $("#clSave").addEventListener("click", () => { const l = BYID[state.lote]; if (!l) return; const v = $("#clF").value, f = v ? parseFecha(v) : null, t = $("#clT").value;
+    if (v && !f) { $("#clNota").textContent = "La fecha no es válida: use una entre 2020 y 2040."; return; }
+    if (!f && t === "Corte") delete CIC[l.id]; else CIC[l.id] = Object.assign({t}, f ? {f} : {}); saveC(); CIC_CACHE = {}; state._cic = null; renderAll(); toast(`Lote ${l.id}: ${t === "Siembra" ? "siembra" : "corte"} el ${fd(f || P.ciclo.ini)}`); });
+  $("#clDel").addEventListener("click", () => { const l = BYID[state.lote]; if (!l) return; delete CIC[l.id]; saveC(); CIC_CACHE = {}; state._cic = null; renderAll(); toast(`Lote ${l.id}: vuelve a la fecha general, con corte`); });
+  $("#cicTpl").addEventListener("click", plantillaCiclo);
+  $("#cicBtn").addEventListener("click", () => { if (!sinExcel()) $("#cicFile").click(); });
+  $("#cicFile").addEventListener("change", async e => { const f = e.target.files[0]; if (f) await importarCiclo(await f.arrayBuffer(), f.name); e.target.value = ""; });
+  $("#cicClr").addEventListener("click", () => { const n = Object.keys(CIC).length, o = $("#cicRes"); if (!n) { o.classList.remove("hide"); o.textContent = "No hay fechas de corte o siembra guardadas en este equipo."; return; }
+    if (!confirm(`Se borrarán las fechas de corte o siembra de ${plu(n, "lote", "lotes")} guardadas en este equipo. No se puede deshacer. ¿Borrarlas?`)) return; CIC = {}; saveC(); CIC_CACHE = {}; state._cic = null; renderAll(); o.classList.remove("hide"); o.textContent = `Se borraron las fechas de ${plu(n, "lote", "lotes")}: todos usan la fecha general.`; });
+  const info = () => { const n = Object.keys(CIC).length; $("#cicInfo").textContent = `${n ? `${plu(n, "lote tiene", "lotes tienen")} fecha o tipo propio.` : "Ningún lote tiene fecha propia: todos empiezan el " + fd(P.ciclo.ini) + "."} Corte o Siembra en la columna Tipo. Quedan solo en este equipo: para pasarlas a otro, descargue la plantilla y súbala allá.`; };
+  info(); const ra = renderAct; renderAct = function () { ra(); info(); }; VISTAS.act = renderAct;
+}
+async function plantillaCiclo() {
+  if (sinExcel()) return;
+  try {
+    const wb = xlBook(), ws = xlSheet(wb, "Fechas del ciclo", [11, 30, 13, 15, 10, 12, 9, 22, 14]), r0 = xlBanner(ws, 9, `Fechas de corte o siembra · ciclo ${cicAnio()}`, `Edite solo las dos columnas amarillas. Fecha como dd/mm/aaaa; vacía = fecha general (${fd(P.ciclo.ini)}). Tipo: Corte (sigue en soca) o Siembra (renovación). No cambie los códigos de lote.`);
+    const rows = (hayFiltro() ? FILT : ROWS).slice().sort((a, b) => natCmp(a.finca, b.finca) || natCmp(a.id, b.id)), ov = x => CIC[x.id] || {};
+    xlTable(ws, r0, [{h: "HHHSSS", v: x => String(x.id), bold: true}, {h: "Finca", v: x => x.finca}, {h: "Zona", v: x => x.zona}, {h: "Sistema", v: x => x.riego}, NC("Área (ha)", x => x.area, "0.00"), {h: "Ciclo actual", v: x => x.descrip === "PLANTILLA" ? "Plantilla" : "Soca"}, NC("Cortes", x => x.nc ?? null, "0"),
+      NC("Fecha_corte_o_siembra", x => ov(x).f ? xdate(ov(x).f) : null, "dd/mm/yyyy"), {h: "Tipo", v: x => ov(x).t || null, a: "center"}], rows, {freeze: true, xSplit: 1, filter: true, hh: 32});
+    for (let i = 1; i <= rows.length; i++) { [8, 9].forEach(c => { const cell = ws.getCell(r0 + i, c); cell.protection = {locked: false}; cell.fill = {type: "pattern", pattern: "solid", fgColor: {argb: "FFFFF6D6"}}; });
+      ws.getCell(r0 + i, 8).dataValidation = {type: "date", operator: "between", allowBlank: true, formulae: [new Date(Date.UTC(2020, 0, 1)), new Date(Date.UTC(2040, 11, 31))], showErrorMessage: true, errorTitle: "Fecha no válida", error: "Escriba la fecha como dd/mm/aaaa."};
+      ws.getCell(r0 + i, 9).dataValidation = {type: "list", allowBlank: true, formulae: ['"Corte,Siembra"'], showErrorMessage: true, errorTitle: "Tipo no válido", error: "Elija Corte o Siembra."}; }
+    await ws.protect("", {selectLockedCells: true, selectUnlockedCells: true, autoFilter: true, sort: true, formatColumns: true});
+    await xlSave(wb, `Fechas_ciclo_CASUR${fileSuf()}.xlsx`); toast(`Plantilla con ${plu(rows.length, "lote", "lotes")} descargada`);
+  } catch (e) { console.error(e); alert("No se pudo generar la plantilla: " + e.message); }
+}
+async function importarCiclo(buf, nombre) {
+  const out = $("#cicRes"); out.classList.remove("hide");
+  try {
+    const wb = await leerXlsx(buf), ws = wb.worksheets[0]; if (!ws) throw new Error("el archivo no tiene hojas");
+    let hr = 0, cL = 0, cF = 0, cT = 0, cR = 0;
+    ws.eachRow((row, n) => { if (hr || n > 30) return; row.eachCell((c, j) => { const t = norm(c.text).replace(/[^a-z]/g, ""); if (!hr && (t === "hhhsss" || t === "lote" || t === "codsuerte" || t === "codigo")) { hr = n; cL = j; } }); });
+    if (!hr) throw new Error("no encontré una columna llamada HHHSSS o Lote");
+    ws.getRow(hr).eachCell((c, j) => { const t = norm(c.text); if (!cF && t.includes("fecha") && /corte|siembra/.test(t)) cF = j; if (t.includes("fecha") && t.includes("riego")) cR = j; if (!cT && (t === "tipo" || t.includes("labor"))) cT = j; });
+    if (!cF && cR) throw new Error("este archivo es de fechas de riego: súbalo en «Fechas de riego»");
+    if (!cF && !cT) throw new Error("no encontré las columnas Fecha_corte_o_siembra ni Tipo");
+    let ok = 0, sinCambio = 0; const noEnc = [], malas = [], tipos = [];
+    ws.eachRow((row, n) => { if (n <= hr) return; const id = String(row.getCell(cL).text || "").trim().toUpperCase(); if (!id) return; const l = BYUP[id]; if (!l) { noEnc.push(id); return; }
+      const fv = cF ? row.getCell(cF).value : null, hayF = fv !== null && fv !== undefined && fv !== "", f = hayF ? parseFecha(fv) : null, tt = cT ? norm(row.getCell(cT).text).trim() : "";
+      const t = !tt ? null : tt.startsWith("siem") || tt.startsWith("renov") || tt.startsWith("plant") ? "Siembra" : tt.startsWith("cort") || tt.startsWith("soca") || tt.startsWith("cosech") ? "Corte" : "?";
+      if (hayF && !f) { malas.push(id); return; } if (t === "?") { tipos.push(id); return; } const prev = CIC[l.id];
+      // fecha vacía = fecha general (si el archivo trae la columna); sin fecha y con corte no hace falta guardar nada
+      if (!f && !t) { if (cF && prev) { delete CIC[l.id]; ok++; } else sinCambio++; return; }
+      const o = {t: t || (prev && prev.t) || "Corte"}; if (f) o.f = f; else if (!cF && prev && prev.f) o.f = prev.f;
+      if (!o.f && o.t === "Corte") delete CIC[l.id]; else CIC[l.id] = o; ok++; });
+    saveC(); CIC_CACHE = {}; state._cic = null; renderAll();
+    out.innerHTML = `<b>${esc(nombre)}:</b> ${plu(ok, "lote actualizado", "lotes actualizados")}` + (sinCambio ? `, ${sinCambio} sin datos que cargar` : "") + (malas.length ? `. <b>${malas.length} con fecha no válida</b> (${esc(malas.slice(0, 8).join(", "))}${malas.length > 8 ? "…" : ""})` : "") +
+      (tipos.length ? `. <b>${tipos.length} con un tipo que no es Corte ni Siembra</b> (${esc(tipos.slice(0, 8).join(", "))}${tipos.length > 8 ? "…" : ""})` : "") + (noEnc.length ? `. <b>${noEnc.length === 1 ? "1 código no existe" : noEnc.length + " códigos no existen"}</b> (${esc(noEnc.slice(0, 8).join(", "))}${noEnc.length > 8 ? "…" : ""})` : "") + ".";
+    toast(plu(ok, "lote actualizado", "lotes actualizados"));
+  } catch (e) { console.error(e); out.innerHTML = `<b>No se pudo importar:</b> ${esc(e.message)}.`; }
+}
+// ---------- reporte: programa del ciclo
+async function exportCiclo() {
+  if (sinExcel()) return;
+  try {
+    const L = cicFilas(), T = cicTot(L), g = T.g, C = P.ciclo, an = cicAnio(), wb = xlBook(), G = 12, F = P.fert, saco = kg => Math.ceil(kg / F.saco), tN = c => sum(c.A.map(x => x.N)), tP = c => sum(c.A.map(x => x.P)), tK = c => sum(c.A.map(x => x.K));
+    if (!L.length) { alert("No hay lotes en el filtro."); return; }
+    // --- Resumen
+    let ws = xlSheet(wb, "Resumen", Array(G).fill(13.5)), r = xlBanner(ws, G, `Programa del ciclo ${an} · fertilización, riego y rendimiento`, `${plu(L.length, "lote", "lotes")}  ·  ${fmt(T.ha, 0)} ha  ·  inicio general ${fd(C.ini)}  ·  ${filtroTxt()}  ·  generado el ${fd(HOY)}`);
+    r = xlKpis(ws, r, [["Caña con el programa", `${fmt(T.t, 0)} t`, `${fmt(T.t / T.ha, 1)} t/ha en ${fmt(T.ha, 0)} ha`], ["Zafra pasada", `${fmt(T.tAnt / (T.haAnt || 1), 1)} t/ha`, `${fmt(T.tAnt, 0)} t en ${fmt(T.haAnt, 0)} ha con dato`], ["Seguir igual", `${fmt(T.tBase, 0)} t`, `el programa suma ${fmt(T.t - T.tBase, 0)} t`], ["Alcanzable", `${fmt(T.tAlc, 0)} t`, `meta de cada zona; faltan ${fmt(T.tAlc - T.t, 0)} t`],
+      ["Azúcar estimada", `${fmt(T.az, 0)} t`, `a ${fmt(C.kgAz, 0)} kg por tonelada de caña`], ["Agua en gravedad", `${fmt(g.m3 / 1e6, 2)} millones de m³`, g.n ? `${fmt(g.riegos / g.ha, 1)} riegos y ${fmt(g.mm / g.ha, 0)} mm brutos por lote` : "sin lotes de gravedad"], ["Nitrógeno", `${fmt(T.N / 1000, 0)} t`, `media ${fmt(T.N / T.ha, 0)} kg/ha`], ["P₂O₅ · K₂O", `${fmt(T.P / 1000, 0)} · ${fmt(T.K / 1000, 0)} t`, `media ${fmt(T.P / T.ha, 0)} · ${fmt(T.K / T.ha, 0)} kg/ha`]], G, 4);
+    r = xlSection(ws, r, G, "Toneladas de caña por zona");
+    const Z = [...groupBy(L, "zona")].map(([z, rs]) => ({z, T: cicTot(rs)})).filter(z => z.T.ha > 0).sort((a, b) => natCmp(a.z, b.z));
+    r = xlTable(ws, r + 1, [{h: "Zona", v: x => x.z, span: 2, bold: true}, NC("Área (ha)", x => x.T.ha, "#,##0"), NC("Zafra pasada (t)", x => x.T.tAnt, "#,##0", {span: 2}), NC("Seguir igual (t)", x => x.T.tBase, "#,##0"), NC("Con el programa (t)", x => x.T.t, "#,##0", {span: 2, bold: true}), NC("t/ha", x => x.T.t / x.T.ha, "0.0"), NC("Alcanzable (t)", x => x.T.tAlc, "#,##0", {span: 2}), NC("Azúcar (t)", x => x.T.az, "#,##0")], Z,
+      {totals: ["Total", T.ha, T.tAnt, T.tBase, T.t, T.t / T.ha, T.tAlc, T.az], hh: 30});
+    if (g.n) { r = xlSection(ws, r, G, "Riego por gravedad y ventana, mes a mes");
+      const M = [...T.meses.values()].sort((a, b) => a.k.localeCompare(b.k)), PE = C.lluvia.map(peUSDA);
+      r = xlTable(ws, r + 1, [{h: "Mes", v: m => mesCorto(m.k), span: 2, bold: true}, NC("Lotes que riegan", m => m.lotes.size, "#,##0", {span: 2}), NC("Riegos por lote", m => m.riegos / g.ha, "0.0", {span: 2}), NC("Lámina bruta por lote (mm)", m => m.mm / g.ha, "#,##0", {span: 2}), NC("Agua (m³)", m => m.m3, "#,##0", {span: 2}), NC("Lluvia efectiva normal (mm)", m => PE[+m.k.slice(5, 7) - 1], "0", {span: 2})], M,
+        {totals: ["Ciclo", g.n, g.riegos / g.ha, g.mm / g.ha, g.m3, null], hh: 30});
+      r = xlNote(ws, r - 1, G, `Con el programa la caña recibe el ${fmt(100 * g.relR / g.ha, 0)} % del agua que pide en el ciclo; con el turno actual de cada lote, el ${fmt(100 * g.relA / g.ha, 0)} %. ${g.estr ? `${plu(g.estr, "lote pasa", "lotes pasan")} estrés en macollamiento con el turno actual.` : ""}`, {bold: true, color: XC.petrol}); }
+    r = xlSection(ws, r, G, "Calendario de fertilización");
+    const AP = [...T.apps.values()].sort((a, b) => (a.tipo === b.tipo ? 0 : a.tipo === "Corte" ? -1 : 1) || a.d0 - b.d0);
+    r = xlTable(ws, r + 1, [{h: "Ciclo", v: x => x.tipo === "Siembra" ? "Plantilla" : "Soca"}, {h: "Aplicación", v: x => x.nom, span: 2, bold: true}, {h: "Días", v: x => x.d0 === x.d1 ? `${x.d0}` : `${x.d0} a ${x.d1}`, a: "center"}, xd("Desde", x => x.desde), xd("Hasta", x => x.hasta), NC("Área (ha)", x => x.ha, "#,##0"),
+      NC("Urea (t)", x => x.urea / 1000, "#,##0.0"), NC("DAP (t)", x => x.dap / 1000, "#,##0.0"), NC("KCl (t)", x => x.kcl / 1000, "#,##0.0"), NC("Sulfato de amonio (t)", x => x.sam / 1000, "#,##0.0")], AP, {totals: ["Ciclo", null, null, null, null, T.ha, T.urea / 1000, T.dap / 1000, T.kcl / 1000, T.sam / 1000], hh: 30});
+    xlNote(ws, r - 1, G, "Estimación conservadora: el rendimiento parte de la zafra pasada y solo suma lo que aportan corregir el suelo y regar a tiempo, con topes. No incluye variedad, plagas, maleza ni clima fuera de lo normal. Detalle en la hoja Criterios.", {color: XC.ink2});
+    // --- Rendimiento por lote
+    ws = xlSheet(wb, "Rendimiento por lote", [10, 26, 11, 12, 9, 11, 9, 8, 11, 11, 9, 9, 11, 10, 11, 11, 10, 22]); r = xlBanner(ws, 18, "Toneladas esperadas por lote", `t/ha de caña  ·  ${filtroTxt()}`);
+    const LS = [...L].sort((a, b) => natCmp(a.zona, b.zona) || natCmp(a.finca, b.finca) || natCmp(a.id, b.id));
+    xlTable(ws, r, [{h: "HHHSSS", v: c => String(c.id), bold: true}, {h: "Finca", v: c => c.finca}, {h: "Zona", v: c => c.zona}, {h: "Sistema", v: c => c.riego}, NC("Área (ha)", c => c.area, "0.00"), xd("Inicio", c => c.ini), {h: "Tipo", v: c => c.tipo, a: "center"}, NC("Cortes", c => c.l.nc ?? null, "0"),
+      NC("Zafra pasada", c => c.ant, "0.0"), NC("Seguir igual", c => c.base, "0.0"), NC("Factor suelo", c => c.fSuelo, "0.000"), NC("Factor agua", c => c.fAgua, "0.000"), NC("Con el programa", c => c.prog, "0.0", {bold: true}), NC("Meta", c => c.alc, "0.0"), NC("Caña (t)", c => c.t, "#,##0"), NC("Alcanzable (t)", c => c.tAlc, "#,##0"), NC("Azúcar (t)", c => c.az, "#,##0.0"),
+      {h: "Nota", v: c => [c.renovar ? `${c.l.nc} cortes: candidato a renovar` : "", c.dudoso ? `rendimiento anterior sobre el techo de ${c.techo} t/ha: revisar` : "", c.ant === null ? "sin rendimiento anterior" : "", c.sinSuelo ? "sin datos de suelo" : ""].filter(Boolean).join("; ") || null, tag: c => c.renovar ? "warn" : null}], LS,
+      {totals: ["Total", null, null, null, T.ha, null, null, null, T.tAnt / (T.haAnt || 1), T.tBase / T.ha, null, null, T.t / T.ha, null, T.t, T.tAlc, T.az, null], freeze: true, xSplit: 1, filter: true, hh: 32});
+    // --- Fertilización del ciclo
+    ws = xlSheet(wb, "Fertilización del ciclo", [10, 24, 10, 8, 24, 11, 11, 7, 7, 7, 6, 8, 8, 8, 9, 10, 10, 10, 10, 30, 44]); r = xlBanner(ws, 21, "Fertilización del ciclo por lote", `kg/ha de nutriente y de producto; total del lote en kg  ·  ${filtroTxt()}`);
+    const FA = LS.flatMap(c => c.A.map(x => ({c, x})));
+    xlTable(ws, r, [{h: "HHHSSS", v: o => String(o.c.id), bold: true}, {h: "Finca", v: o => o.c.finca}, {h: "Zona", v: o => o.c.zona}, NC("Área (ha)", o => o.c.area, "0.00"), {h: "Aplicación", v: o => o.x.nom, bold: true}, xd("Desde", o => o.x.desde), xd("Hasta", o => o.x.hasta), NC("N", o => o.x.N, "0"), NC("P₂O₅", o => o.x.P, "0"), NC("K₂O", o => o.x.K, "0"), NC("S", o => o.x.S, "0"),
+      NC("Urea", o => o.x.prod.urea, "0"), NC("DAP", o => o.x.prod.dap, "0"), NC("KCl", o => o.x.prod.kcl, "0"), NC("Sulfato de amonio", o => o.x.prod.sam, "0"), NC("Urea lote (kg)", o => o.x.prod.urea * o.c.area, "#,##0"), NC("DAP lote (kg)", o => o.x.prod.dap * o.c.area, "#,##0"), NC("KCl lote (kg)", o => o.x.prod.kcl * o.c.area, "#,##0"), NC("Sulfato lote (kg)", o => o.x.prod.sam * o.c.area, "#,##0"),
+      {h: "Otros", v: o => o.x.otros.join("; ") || null, wrap: true}, {h: "Cómo", v: o => o.x.nota || null, wrap: true}], FA, {totals: ["Total", null, null, null, null, null, null, null, null, null, null, null, null, null, null, T.urea, T.dap, T.kcl, T.sam, null, null], freeze: true, xSplit: 1, filter: true, hh: 32});
+    // --- Compras por quincena
+    ws = xlSheet(wb, "Compras por quincena", [26, 10, 13, 13, 13, 13, 13, 13, 12]); r = xlBanner(ws, 9, "Compras por quincena", `Toneladas y sacos de ${F.saco} kg según la quincena en que empieza cada aplicación  ·  ${filtroTxt()}`);
+    const Q = [...T.quin.values()].sort((a, b) => a.k.localeCompare(b.k)), qt = q => q.urea + q.dap + q.kcl + q.sam;
+    r = xlTable(ws, r, [{h: "Quincena", v: q => `${q.k.slice(-1) === "a" ? "1.ª" : "2.ª"} quincena de ${MES[+q.k.slice(5, 7) - 1].toLowerCase()} ${q.k.slice(0, 4)}`, bold: true}, NC("Lotes", q => q.lotes.size, "#,##0"), NC("Urea (t)", q => q.urea / 1000, "#,##0.0"), NC("DAP (t)", q => q.dap / 1000, "#,##0.0"), NC("KCl (t)", q => q.kcl / 1000, "#,##0.0"), NC("Sulfato de amonio (t)", q => q.sam / 1000, "#,##0.0"), NC("Total (t)", q => qt(q) / 1000, "#,##0.0", {bold: true}), NC("Sacos", q => saco(qt(q)), "#,##0"), NC("Yeso (t)", q => q.yeso || null, "#,##0.0")], Q,
+      {totals: ["Ciclo", null, T.urea / 1000, T.dap / 1000, T.kcl / 1000, T.sam / 1000, (T.urea + T.dap + T.kcl + T.sam) / 1000, saco(T.urea + T.dap + T.kcl + T.sam), T.yeso || null], hh: 30});
+    // --- Riego por gravedad
+    const GR = LS.filter(c => c.rec);
+    if (GR.length) { const MK = [...T.meses.keys()].sort();
+      ws = xlSheet(wb, "Riego por gravedad", [10, 24, 10, 9, 15, 10, 9, 8, 9, 9, 10, 11, ...MK.map(() => 7), 10, 10]); r = xlBanner(ws, 12 + MK.length + 2, "Riego por gravedad recomendado por lote", `Balance diario hasta el agoste con la lluvia normal de Rivas  ·  ${filtroTxt()}`);
+      xlTable(ws, r, [{h: "HHHSSS", v: c => String(c.id), bold: true}, {h: "Finca", v: c => c.finca}, {h: "Sistema", v: c => c.riego}, NC("Área (ha)", c => c.area, "0.00"), {h: "Textura", v: c => c.tex}, xd("Inicio", c => c.ini), NC("Riegos", c => c.rec.n, "0", {bold: true}), NC("Cada (días)", c => c.rec.n > 1 ? Math.round((d2n(c.rec.R[c.rec.R.length - 1].f) - d2n(c.rec.R[0].f)) / (c.rec.n - 1)) : null, "0"),
+        NC("Lámina neta (mm)", c => c.rec.neta, "0"), NC("Lámina bruta (mm)", c => c.rec.bruta, "0"), NC("m³/ha", c => c.rec.bruta * 10, "#,##0"), NC("m³ del lote", c => c.rec.bruta * 10 * c.area, "#,##0"), ...MK.map(k => NC(mesCorto(k), c => c.rec.R.filter(x => x.f.startsWith(k)).length || null, "0")),
+        NC("ETa/ETc con el programa", c => c.rec.rel, "0%"), NC(`ETa/ETc con el turno actual`, c => c.act.rel, "0%", {tag: (c, v) => v < .95 ? "bad" : null})], GR, {freeze: true, xSplit: 1, filter: true, hh: 40});
+      ws = xlSheet(wb, "Fechas de riego", [10, 24, 9, 8, 12, 10, 16, 11, 11, 13]); r = xlBanner(ws, 10, "Fechas de riego sugeridas", "Suponen lluvia normal: si llueve, corra el riego siguiente.");
+      xlTable(ws, r, [{h: "HHHSSS", v: o => String(o.c.id), bold: true}, {h: "Finca", v: o => o.c.finca}, NC("Área (ha)", o => o.c.area, "0.00"), NC("Riego", o => o.i + 1, "0"), xd("Fecha", o => o.x.f), NC("Días desde el inicio", o => o.x.d, "0"), {h: "Etapa", v: o => CIC_ET[o.x.e]}, NC("Lámina neta (mm)", o => o.x.neta, "0"), NC("Lámina bruta (mm)", o => o.x.bruta, "0"), NC("m³ del lote", o => o.x.bruta * 10 * o.c.area, "#,##0")],
+        GR.flatMap(c => c.rec.R.map((x, i) => ({c, x, i}))), {freeze: true, xSplit: 1, filter: true, hh: 32}); }
+    // --- Criterios
+    ws = xlSheet(wb, "Criterios", [110]); r = xlBanner(ws, 1, "Criterios del programa del ciclo", `Parámetros vigentes al ${fd(HOY)}`);
+    [`Inicio: la fecha de corte o siembra de cada lote; sin fecha propia, la general (${fd(C.ini)}). Corte: sigue en soca. Siembra: renovación con el programa de plantilla.`,
+      "Meta: percentil 90 del rendimiento de la zafra pasada en los lotes de la misma zona y grupo de riego (gravedad y ventana, presurizado, secano). Si el lote ya rinde más, su propio rendimiento.",
+      `Nitrógeno en soca: ${F.nTC.join(" · ")} kg por tonelada de la meta según la materia orgánica sea baja, media o alta, entre ${F.nMin.join("/")} y ${F.nMax.join("/")} kg/ha. Plantilla, fósforo, potasio, azufre y menores: tablas de Parámetros según el análisis de suelo.`,
+      "Calendario de soca: riego de rebrote en la primera semana; principal a los 25–35 días (fósforo, azufre y menores completos; nitrógeno y potasio completos, o 60 % y 55 % si el suelo es arenoso, el nitrógeno pasa de 130 kg o el potasio está desplazado); el resto a los 60–90 días. Sin nitrógeno después de los 120 días.",
+      "Calendario de plantilla: fósforo, potasio y menores al fondo del surco en la siembra; nitrógeno a los 45–60 días; en suelo arenoso, 40 % del nitrógeno a los 90–120 días. Enmiendas con yeso 30 días antes de sembrar.",
+      `Riego: balance diario FAO-56 hasta el agoste (${P.agoste > 0 ? P.agoste : 330} días) con ET0 promedio de Rivas, Kc por edad, raíz efectiva y agotamiento permitido por textura. Lluvia normal de Rivas (mm/mes: ${C.lluvia.join(", ")}) convertida en efectiva con el método del USDA. Se riega cuando la reserva útil se agotaría al día siguiente, con al menos ${C.intMin} días entre riegos y ${C.minB} mm brutos como mínimo. Siembra: riego de germinación de ${C.germ} mm.`,
+      `Rendimiento: la zafra pasada (o la mediana de su zona) con la caída de plantilla a primera soca (${C.caidaPl} %) o el declive de la soca (${C.declive} % anual); en siembra, al menos la mediana de las plantillas de su zona. Por corregir el suelo, hasta +${C.topeSuelo} % (la mitad de lo que sube el índice de fertilidad). Por regar a tiempo, hasta +${C.topeAgua} %: rendimiento relativo con el programa entre el del turno actual, 1 − Ky·(1 − ETa/ETc) con Ky = ${C.ky} (FAO 33). Sin pasar de la meta ni de ${C.techoSoca} t/ha en soca y ${C.techoPl} t/ha en plantilla.`,
+      `Azúcar: ${C.kgAz} kg por tonelada de caña. Lotes de riego presurizado: se riegan según su sistema y su factor de agua es 1. Secano: sin riego.`].forEach(t => { r = xlNote(ws, r, 1, t, {gap: 0}); });
+    // --- hoja por lote cuando el filtro tiene pocos
+    if (L.length <= 3) L.forEach(c => { const w = xlSheet(wb, `Lote ${c.id}`, [26, 22, 9, 9, 9, 8, 12, 12, 12, 14, 44]); let q = xlBanner(w, 11, `Lote ${c.id} · ${c.finca}`, `${fmt(c.area, 2)} ha  ·  ${c.riego || "—"}  ·  ${c.tipo === "Siembra" ? "siembra" : "corte"} el ${fd(c.ini)}  ·  ${fmt(c.prog, 1)} t/ha esperadas (${fmt(c.t, 0)} t)`);
+      q = xlTable(w, q, [{h: "Aplicación", v: x => x.nom, bold: true}, {h: "Fechas", v: x => x.desde === x.hasta ? fd(x.desde) : `${fd(x.desde)} a ${fd(x.hasta)}`}, NC("N", x => x.N, "0"), NC("P₂O₅", x => x.P, "0"), NC("K₂O", x => x.K, "0"), NC("S", x => x.S, "0"), NC("Urea (kg lote)", x => x.prod.urea * c.area, "#,##0"), NC("DAP (kg lote)", x => x.prod.dap * c.area, "#,##0"), NC("KCl (kg lote)", x => x.prod.kcl * c.area, "#,##0"), NC("Sulfato (kg lote)", x => x.prod.sam * c.area, "#,##0"), {h: "Cómo", v: x => [x.otros.join("; "), x.nota].filter(Boolean).join(". "), wrap: true}], c.A, {hh: 30});
+      if (c.rec) xlTable(w, q, [{h: "Riego", v: x => x.i + 1, a: "right"}, xd("Fecha", x => x.f), NC("Días", x => x.d, "0"), {h: "Etapa", v: x => CIC_ET[x.e], span: 2}, NC("Neta (mm)", x => x.neta, "0"), NC("Bruta (mm)", x => x.bruta, "0"), NC("m³ del lote", x => x.bruta * 10 * c.area, "#,##0")], c.rec.R.map((x, i) => Object.assign({i}, x)), {hh: 24}); });
+    await xlSave(wb, `CASUR_programa_ciclo_${an}_${HOY}${fileSuf()}.xlsx`); toast("Programa del ciclo exportado");
+  } catch (e) { console.error(e); alert("No se pudo generar el Excel: " + e.message); }
+}
+const xd = (h, v) => ({h, v: x => xdate(v(x)), f: "dd/mm/yyyy", a: "center"});
+
 function heroMapa() { const n = FILT.filter(r => r.estado === "Déficit").length, v = state.mapVar; hero(v === "estado" ? (n ? `${plu(n, "lote tiene", "lotes tienen")} turno corto${FILT.some(r => r.estado === "Déficit" && conFrentes(r)) ? " con el turno supuesto" : ""}` : "Mapa de turnos de riego") : MAPVARS.find(m => m.id === v).n, []); }
 let PAN_AUTO = false;   // el panel se ocultó solo, al pasar a pantalla completa en una ventana angosta
 const angosto = () => matchMedia("(max-width:1050px)").matches, enTotal = () => $("#mapaCaja").classList.contains("total");
@@ -3438,7 +3812,7 @@ function initPWA() {
   });
 }
 
-initControls(); initLote(); initFert(); initData(); initParam(); initImport(); initAvance(); initPlan(); initRed(); initPWA(); initHoy(); initFechas(); initNav();
+initControls(); initLote(); initFert(); initCiclo(); initData(); initParam(); initImport(); initAvance(); initPlan(); initRed(); initPWA(); initHoy(); initFechas(); initNav();
 makeSearch($("#gSearch"), $("#gPanel"));
 recompute();
 try { const t = sessionStorage.getItem("casur-tab"), s = sessionStorage.getItem("casur-lote"); if (BYID[s]) state.lote = s; if (t && t !== "hoy" && (t !== "lote" || BYID[s])) setTab(t); } catch (e) { console.error(e); }
